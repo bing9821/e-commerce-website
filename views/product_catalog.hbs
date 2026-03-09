@@ -1,0 +1,172 @@
+{{!-- File: views/product_catalog.hbs (Final Corrected Version) --}}
+
+{{#section 'head'}}
+  <link rel="stylesheet" href="/css/product_catalog.css">
+  <link rel="stylesheet" href="/css/product_card.css">
+{{/section}}
+
+<main>
+  {{!-- Hero Video Banner - Paste your MP4 path below --}}
+  <section class="hero-banner">
+    <video class="hero-video" autoplay muted loop playsinline>
+      <source src="/images/niukeevideo.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+    <div class="hero-overlay">
+      <div class="hero-content">
+        <h1>Welcome to NIUKEE</h1>
+        <p>Fresh Fruits & Premium Snacks</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="product-catalog">
+    <div class="container">
+      
+      <div class="catalog-header">
+        <h2>Products</h2>
+        
+        {{!--  Controls: Filters + Search + Sort --}}
+        <div class="catalog-controls">
+          
+          {{!-- Filter Buttons --}}
+          <div class="product-filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="new"> New Arrivals</button>
+            <button class="filter-btn" data-filter="bundle"> Bundle</button>
+            <button class="filter-btn" data-filter="fruits"> Fruits</button>
+            <button class="filter-btn" data-filter="snacks"> Snacks</button>
+            <button class="filter-btn" data-filter="drinks"> Drinks</button>
+          </div>
+
+          {{!-- Search + Sort --}}
+          <div class="catalog-search-sort">
+            {{!-- Search Box --}}
+            <div class="search-box">
+              <input type="text" id="search-input" placeholder="Search products...">
+              <span class="search-icon">🔍</span>
+            </div>
+
+            {{!-- Sort Dropdown --}}
+            <div class="sort-dropdown">
+              <span>⇅</span>
+              <select id="sort">
+                <option value="default">Sort By</option>
+                <option value="price-asc">Price (Low to High)</option>
+                <option value="price-desc">Price (High to Low)</option>
+                <option value="rating-desc">Rating (High to Low)</option>
+                <option value="rating-asc">Rating (Low to High)</option>
+              </select>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div class="product-grid" id="product-grid">
+        {{#if products}}
+          {{#each products}}
+            <article class="product-card {{#unless this.isActive}}inactive-product{{/unless}}" data-id="{{this._id}}" data-category="{{this.category}}" data-is-bundle="{{this.isBundle}}">
+              
+              {{!-- Inactive Badge (for sellers only) --}}
+              {{#if ../isSellerView}}
+                {{#unless this.isActive}}
+                  <div class="inactive-badge">INACTIVE</div>
+                {{/unless}}
+              {{/if}}
+              
+              {{!-- Bundle Ribbon --}}
+              {{#if this.isBundle}}
+                <div class="bundle-ribbon">BUNDLE OFFER</div>
+              {{/if}}
+              
+              {{!-- Product Image(s) --}}
+              <div class="product-image-wrapper {{#if this.isBundle}}bundle-images{{/if}}">
+                <a href="/products/{{this._id}}">
+                  {{#if this.isBundle}}
+                    {{!-- Bundle: Show 2 images side by side --}}
+                    <div class="bundle-image-grid">
+                      {{#if (hasItems this.bundleImages)}}
+                        {{#each (limit this.bundleImages 2)}}
+                          <img src="{{this}}" alt="Bundle item" class="product-image">
+                        {{/each}}
+                      {{else}}
+                        {{!-- Fallback if no bundle images --}}
+                        {{#each (limit this.images 2)}}
+                          <img src="{{this}}" alt="Bundle item" class="product-image">
+                        {{/each}}
+                      {{/if}}
+                    </div>
+                  {{else}}
+                    {{!-- Regular: Single image --}}
+                    {{#if (hasItems this.images)}}
+                      <img src="{{this.images.[0]}}" alt="{{this.productName}}" class="product-image">
+                    {{else}}
+                      <img src="/images/placeholder-300x300.png" alt="{{this.productName}}" class="product-image">
+                    {{/if}}
+                  {{/if}}
+                </a>
+              </div>
+
+              <div class="product-info">
+                <h3 class="product-name"><a href="/products/{{this._id}}">{{this.productName}}</a></h3>
+                
+                {{!-- Rating Stars --}}
+                {{#if this.rating}}
+                <div class="product-rating">
+                  {{#times this.rating}}
+                    <i class="fa-solid fa-star"></i>
+                  {{/times}}
+                  {{#times (subtract 5 this.rating)}}
+                    <i class="fa-regular fa-star"></i>
+                  {{/times}}
+                </div>
+                {{/if}}
+                
+                {{!-- ⭐ PRICE DISPLAY --}}
+                <div class="product-price-section">
+                  {{#if this.discount}}
+                    <span class="original-price">RM{{this.price}}</span>        {{!-- Strikethrough original --}}
+                    <span class="current-price">RM{{this.finalPrice}}</span>    {{!-- Discounted price --}}
+                    <span class="discount-badge">{{this.discount}}% off</span>  {{!-- Badge --}}
+                  {{else}}
+                    <span class="current-price">RM{{this.price}}</span>
+                  {{/if}}
+                </div>
+
+                {{#if ../isSeller}}
+                  <div class="product-actions-seller">
+                    <a href="/products/edit/{{this._id}}" class="btn-edit"><i class="fa-solid fa-pen-to-square"></i></a>
+                    <button class="btn-delete" data-id="{{this._id}}"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                {{else}}
+                  <button class="add-to-cart-btn" 
+                          data-product-id="{{this._id}}"
+                          data-price="{{#if this.discount}}{{this.finalPrice}}{{else}}{{this.price}}{{/if}}"
+                          data-has-variants="{{this.hasVariants}}">
+                    <i class="fa-solid fa-plus"></i>
+                  </button>
+                {{/if}}
+              </div>
+            </article>
+          {{/each}}
+        {{else}}
+          <p>No products found.</p>
+        {{/if}}
+      </div>
+
+      {{#if pagination}}
+        <nav class="pagination">
+          {{!-- Pagination links here --}}
+        </nav>
+      {{/if}}
+    </div>
+  </section>
+
+</main>
+
+{{#section 'scripts'}}
+  {{!-- All the logic is now in this external file --}}
+  <script src="/js/product_catalog.js"></script>
+{{/section}}

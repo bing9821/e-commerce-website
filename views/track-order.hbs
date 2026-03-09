@@ -1,0 +1,261 @@
+{{#section 'head'}}
+  <link rel="stylesheet" href="/css/track-order.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+{{/section}}
+
+<div class="track-order-wrapper">
+  <div class="track-order-container">
+    
+    <h1 class="page-title">
+      <i class="fas fa-shipping-fast"></i>
+      Track Your Order
+    </h1>
+
+    <!-- Track by Order ID Form -->
+    <div class="track-form-card">
+      <form action="/track-order" method="POST" class="track-form">
+        <div class="form-group">
+          <label for="orderId">
+            <i class="fas fa-barcode"></i>
+            Enter Order ID
+          </label>
+          <div class="input-with-button">
+            <input 
+              type="text" 
+              id="orderId" 
+              name="orderId" 
+              required 
+              placeholder="e.g., ORD-1234567890-ABCDEF"
+              autocomplete="off">
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-search"></i>
+              Track
+            </button>
+          </div>
+          <small class="field-hint">Find your Order ID in the confirmation email</small>
+        </div>
+      </form>
+
+      {{#if user}}
+        <div class="divider">
+          <span>OR</span>
+        </div>
+        <a href="/my-orders" class="btn btn-secondary btn-block">
+          <i class="fas fa-list"></i>
+          View All My Orders
+        </a>
+      {{/if}}
+    </div>
+
+    <!-- Error Message -->
+    {{#if error}}
+      <div class="alert alert-error">
+        <i class="fas fa-exclamation-circle"></i>
+        <span>{{error}}</span>
+      </div>
+    {{/if}}
+
+    <!-- Order Details -->
+    {{#if order}}
+      <div class="order-details-card">
+        
+        <!-- Order Header -->
+        <div class="order-header">
+          <div class="order-id-section">
+            <span class="label">Order ID</span>
+            <span class="order-id">{{order.orderId}}</span>
+          </div>
+          <div class="order-date">
+            <i class="fas fa-calendar"></i>
+            {{formatDate order.createdAt}}
+          </div>
+        </div>
+
+        <!-- Status Progress Bar -->
+        <div class="status-progress">
+          <div class="progress-step {{#ifEquals order.status 'pending'}}active{{/ifEquals}} {{#ifIn order.status 'confirmed,processing,shipped,delivered'}}completed{{/ifIn}}">
+            <div class="step-icon">
+              <i class="fas fa-receipt"></i>
+            </div>
+            <div class="step-label">Pending</div>
+          </div>
+
+          <div class="progress-line {{#ifIn order.status 'confirmed,processing,shipped,delivered'}}completed{{/ifIn}}"></div>
+
+          <div class="progress-step {{#ifEquals order.status 'confirmed'}}active{{/ifEquals}} {{#ifIn order.status 'processing,shipped,delivered'}}completed{{/ifIn}}">
+            <div class="step-icon">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="step-label">Confirmed</div>
+          </div>
+
+          <div class="progress-line {{#ifIn order.status 'processing,shipped,delivered'}}completed{{/ifIn}}"></div>
+
+          <div class="progress-step {{#ifEquals order.status 'processing'}}active{{/ifEquals}} {{#ifIn order.status 'shipped,delivered'}}completed{{/ifIn}}">
+            <div class="step-icon">
+              <i class="fas fa-box"></i>
+            </div>
+            <div class="step-label">Processing</div>
+          </div>
+
+          <div class="progress-line {{#ifIn order.status 'shipped,delivered'}}completed{{/ifIn}}"></div>
+
+          <div class="progress-step {{#ifEquals order.status 'shipped'}}active{{/ifEquals}} {{#ifEquals order.status 'delivered'}}completed{{/ifEquals}}">
+            <div class="step-icon">
+              <i class="fas fa-truck"></i>
+            </div>
+            <div class="step-label">Shipped</div>
+          </div>
+
+          <div class="progress-line {{#ifEquals order.status 'delivered'}}completed{{/ifEquals}}"></div>
+
+          <div class="progress-step {{#ifEquals order.status 'delivered'}}active completed{{/ifEquals}}">
+            <div class="step-icon">
+              <i class="fas fa-home"></i>
+            </div>
+            <div class="step-label">Delivered</div>
+          </div>
+        </div>
+
+        <!-- Current Status -->
+        <div class="current-status">
+          <div class="status-badge status-{{order.status}}">
+            {{#ifEquals order.status 'pending'}}
+              <i class="fas fa-clock"></i> Order Pending
+            {{/ifEquals}}
+            {{#ifEquals order.status 'confirmed'}}
+              <i class="fas fa-check-circle"></i> Order Confirmed
+            {{/ifEquals}}
+            {{#ifEquals order.status 'processing'}}
+              <i class="fas fa-box"></i> Processing Order
+            {{/ifEquals}}
+            {{#ifEquals order.status 'shipped'}}
+              <i class="fas fa-truck"></i> Out for Delivery
+            {{/ifEquals}}
+            {{#ifEquals order.status 'delivered'}}
+              <i class="fas fa-check-double"></i> Delivered
+            {{/ifEquals}}
+            {{#ifEquals order.status 'cancelled'}}
+              <i class="fas fa-times-circle"></i> Cancelled
+            {{/ifEquals}}
+          </div>
+          
+          {{#if order.delivery.estimatedTime}}
+            <p class="estimated-delivery">
+              <i class="fas fa-calendar-check"></i>
+              Estimated Delivery: <strong>{{order.delivery.estimatedTime}}</strong>
+            </p>
+          {{/if}}
+        </div>
+
+        <!-- Delivery Address -->
+        <div class="info-section">
+          <h3><i class="fas fa-map-marker-alt"></i> Delivery Address</h3>
+          <div class="address-box">
+            <p class="recipient-name">{{order.shippingAddress.fullName}}</p>
+            <p>{{order.shippingAddress.phone}}</p>
+            <p>{{order.shippingAddress.address}}</p>
+            <p>{{order.shippingAddress.city}}, {{order.shippingAddress.state}} {{order.shippingAddress.postcode}}</p>
+            <p>{{order.shippingAddress.country}}</p>
+          </div>
+        </div>
+
+        <!-- Order Items -->
+        <div class="info-section">
+          <h3><i class="fas fa-shopping-bag"></i> Order Items</h3>
+          <div class="order-items">
+            {{#each order.items}}
+              <div class="order-item">
+                <div class="item-image">
+                  <img src="{{this.image}}" alt="{{this.productName}}" onerror="this.src='/images/placeholder.jpg'">
+                </div>
+                <div class="item-details">
+                  <p class="item-name">{{this.productName}}</p>
+                  <p class="item-qty">Quantity: {{this.quantity}}</p>
+                </div>
+                <div class="item-price">
+                  RM{{multiply this.price this.quantity}}
+                </div>
+              </div>
+            {{/each}}
+          </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="info-section">
+          <h3><i class="fas fa-file-invoice-dollar"></i> Order Summary</h3>
+          <div class="order-summary">
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span>RM{{order.pricing.subtotal}}</span>
+            </div>
+            {{#if order.pricing.mbaDiscount}}
+              <div class="summary-row discount">
+                <span><i class="fas fa-tag"></i> MBA Discount</span>
+                <span>-RM{{order.pricing.mbaDiscount}}</span>
+              </div>
+            {{/if}}
+            {{#if order.pricing.voucherDiscount}}
+              <div class="summary-row discount">
+                <span><i class="fas fa-ticket-alt"></i> Voucher Discount</span>
+                <span>-RM{{order.pricing.voucherDiscount}}</span>
+              </div>
+            {{/if}}
+            <div class="summary-row">
+              <span>Shipping</span>
+              <span>{{#ifEquals order.pricing.shippingFee 0}}FREE{{else}}RM{{order.pricing.shippingFee}}{{/ifEquals}}</span>
+            </div>
+            <div class="summary-row total">
+              <span>Total</span>
+              <span>RM{{order.pricing.total}}</span>
+            </div>
+          </div>
+        </div>
+
+        {{#if order.pointsEarned}}
+          <div class="points-earned">
+            <i class="fas fa-star"></i>
+            You earned <strong>{{order.pointsEarned}} points</strong> from this order!
+          </div>
+        {{/if}}
+
+        <!-- Status History -->
+        {{#if order.statusHistory}}
+          <div class="info-section">
+            <h3><i class="fas fa-history"></i> Order History</h3>
+            <div class="status-history">
+              {{#each order.statusHistory}}
+                <div class="history-item">
+                  <div class="history-icon">
+                    <i class="fas fa-circle"></i>
+                  </div>
+                  <div class="history-details">
+                    <p class="history-status">{{this.status}}</p>
+                    <p class="history-time">{{formatDate this.timestamp}}</p>
+                    {{#if this.note}}
+                      <p class="history-note">{{this.note}}</p>
+                    {{/if}}
+                  </div>
+                </div>
+              {{/each}}
+            </div>
+          </div>
+        {{/if}}
+
+      </div>
+    {{/if}}
+
+  </div>
+</div>
+
+{{#section 'scripts'}}
+<script>
+  // Auto-uppercase order ID input
+  const orderIdInput = document.getElementById('orderId');
+  if (orderIdInput) {
+    orderIdInput.addEventListener('input', (e) => {
+      e.target.value = e.target.value.toUpperCase();
+    });
+  }
+</script>
+{{/section}}

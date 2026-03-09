@@ -1,0 +1,226 @@
+/* Navigation / header styles (extracted from home.css) */
+nav.site-nav{
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    background-color: #FFF9E1;
+    box-sizing: border-box;
+    justify-content: space-between;
+    z-index: 9999;
+}
+
+.nav-list a{
+    align-content: center;
+    font-size: 18px;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    text-decoration: none;
+    color: #333;
+}
+
+
+.menu img.site-logo{
+    height: 120px;
+    width: 120px;
+}
+
+/* right area: cart button and hamburger button */
+nav.site-nav .nav-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-left: 12px;
+}
+
+/* cart button */
+nav.site-nav .cart-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: transparent;
+  color: #333;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+nav.site-nav .cart-button:hover {
+  background: #f0f0f0;
+  color: #5f967c;
+}
+
+nav.site-nav .cart-button i {
+  font-size: 20px;
+}
+
+/* cart badge */
+nav.site-nav .cart-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: #e74c3c;
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+  min-width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  border: 1.5px solid white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+nav.site-nav .cart-badge:empty,
+nav.site-nav .cart-badge[data-count="0"] {
+  display: none;
+}
+
+nav.site-nav .nav-toggle {
+  background: transparent;
+  border: none;
+  padding: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* hamburger image size */
+nav.site-nav .nav-toggle .hamburger-icon {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+nav.site-nav .nav-toggle .hamburger-icon :hover{
+    color: #5f967c;
+}
+
+/* small screen adjustments */
+@media (max-width: 900px) {
+  nav.site-nav .nav-list {
+    display: none; /* hide inline links on small screens; JS should toggle a mobile menu */
+  }
+  nav.site-nav .nav-toggle {
+    display: inline-flex;
+  }
+}
+
+
+.nav-list{
+    display: flex;
+    gap: 20px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+}
+.nav-list li{
+    position: relative; /* needed for absolute sub-menu */
+}
+
+nav.site-nav a:hover{   
+    color: #5f967c;
+}
+
+/* Sub-menu: hidden by default, appears under the parent li on hover */
+.has-sub .sub-menu{
+    position: absolute;
+    top: calc(100% + 8px);
+    left: -30px;
+    display: none; /* hidden until parent is hovered */
+    flex-direction: column;
+    gap: 8px;
+    background: rgba(255,249,225,0.95);
+    padding: 10px;
+    border-radius: 40px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    min-width: 160px;
+    width: 120px;
+    z-index: 99999; /* sit above slider and other content */
+}
+
+.has-sub:hover .sub-menu,
+.has-sub .sub-menu.open,
+.has-sub .sub-menu.visible{
+    display: flex;
+}
+
+.sub-menu .option{
+    display: block;
+    padding: 8px 12px;
+    color: #333;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.sub-menu .option:hover{
+    border-radius: 8px;
+    background: rgba(255,249,225,0.20);
+}
+
+/* Mobile: simple toggle behavior for the list */
+/* (kept for layout adjustments on small screens) */
+@media (max-width: 800px){
+    .nav-toggle{ display: inline-flex; }
+    .nav-list{ display: none; flex-direction: column; gap: 12px; background: rgba(255,249,225,0.98); position: absolute; right: 16px; top: 68px; padding: 12px; border-radius: 8px; }
+    .nav-list.open{ display: flex; }
+}
+
+/* small helper for active link if script toggles it */
+.nav-list a.active{ font-weight: 700; }
+
+/* Sidebar user menu styles */
+.sidebar{
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: auto;
+    bottom: 0;
+    width: 320px;
+    max-width: 92%;
+    background: #ffffff;
+    /* slide in from the right */
+    box-shadow: -6px 0 28px rgba(0,0,0,0.12);
+    transform: translateX(100%);
+    transition: transform 220ms ease;
+    z-index: 10002; /* above nav and backdrop */
+    overflow-y: auto;
+    background-color: #FFF9E1;
+}
+.sidebar.open{ transform: translateX(0); }
+.sidebar-inner{ padding: 20px; padding-top: 88px; box-sizing: border-box; }
+.sidebar .profile-area{ display:flex; flex-direction:column; align-items:center; gap:8px; margin-bottom: 20px; background: transparent; padding: 24px 16px; margin: 0; color: #333; }
+.sidebar .profile-pic-wrapper{ position: relative; width: 80px; height: 80px; cursor: pointer; border-radius: 50%; overflow: hidden; }
+.sidebar .profile-pic-wrapper:hover .pic-overlay{ opacity: 1; }
+.sidebar .profile-pic{ width:100%; height:100%; border-radius:50%; object-fit:cover; border:3px solid #E1C0C1; display: block; }
+.sidebar .pic-overlay{ position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; }
+.sidebar .pic-overlay i{ color: white; font-size: 1.5rem; }
+.sidebar .profile-name{ font-weight:700; color:#2c3e50; font-size: 1.1rem; }
+.sidebar .profile-points-badge{ display: inline-flex; align-items: center; gap: 6px; background: #E1C0C1; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; margin-top: 4px; color: #fff; }
+.sidebar .profile-points-badge i{ color: #ffc107; }
+.sidebar .edit-profile-link{ font-size:14px; color:#6D957F; text-decoration:none; margin-top:8px; font-weight: 600; }
+.sidebar .edit-profile-link:hover{ color:#5a7d6b; text-decoration: underline; }
+.sidebar .user-links ul{ list-style:none; padding:0; margin:8px 0 40px 0; }
+.sidebar .user-links li{ margin: 4px 0; }
+.sidebar .user-links li a{ display:flex; align-items: center; gap: 12px; padding:12px 10px; color:#333; text-decoration:none; border-radius:8px; font-weight: 500; transition: all 0.2s ease; }
+.sidebar .user-links li a i{ width: 20px; text-align: center; color:#6D957F; font-size: 1.05rem; }
+.sidebar .user-links li a:hover{ background: rgba(109,149,127,0.1); color:#6D957F; padding-left: 14px; }
+.sidebar .user-links li a:hover i{ transform: scale(1.1); }
+.sidebar .user-links .logout-link{ color: #dc3545; }
+.sidebar .user-links .logout-link i{ color: #dc3545; }
+.sidebar .user-links .logout-link:hover{ background: rgba(220,53,69,0.05); color: #c82333; }
+.sidebar .user-links .logout-link:hover i{ color: #c82333; }
+.sidebar .user-links li.menu-divider{ height: 1px; background: #e0e6ed; margin: 12px 10px; }
+
+.sidebar-backdrop{ position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 10001; opacity:0; transition: opacity 200ms ease; }
+.sidebar-backdrop[hidden]{ display:none; }
+.sidebar-backdrop.visible{ opacity:1; }

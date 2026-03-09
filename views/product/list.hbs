@@ -1,0 +1,51 @@
+<!-- views/product/list.hbs -->
+
+<section class="product-catalog">
+
+    <!-- Header for the product section -->
+    <div class="catalog-header">
+        <h2>Product</h2>
+        <a href="/product" class="filter-btn" style="text-decoration: none;">+ Add New Product</a>
+    </div>
+
+    <!-- Filter buttons -->
+    <div class="product-filters">
+        <button class="filter-btn active">All Product</button>
+        <button class="filter-btn">Skincare</button>
+        <button class="filter-btn">Makeup</button>
+        <button class="filter-btn">Body Care</button>
+        <!-- Add more categories as needed -->
+    </div>
+
+    <!-- The Product Grid -->
+    <div class="product-grid">
+
+        {{#each list}}
+        
+        <div class="product-card">
+            {{!-- The link should go to a detailed view for this specific product --}}
+            <a href="/product/{{this._id}}">
+                <div class="product-image">
+                    {{!-- Use the image path from your database --}}
+                    <img src="{{this.image}}" alt="{{this.name}}">
+                </div>
+                
+                {{!-- Use the category from your database --}}
+                <p class="product-category">{{this.category}}</p>
+                
+                {{!-- Use the name from your database --}}
+                <h2 class="product-name">{{this.name}}</h2>
+                
+                {{!-- You can add a price field to your model later --}}
+                <p class="product-price">$18 - $34</p>
+            </a>
+        </div>
+
+        {{else}}
+            {{!-- This message will show if there are no products in the database --}}
+            <p>No products have been added yet. Be the first!</p>
+        {{/each}}
+
+    </div>
+
+</section>

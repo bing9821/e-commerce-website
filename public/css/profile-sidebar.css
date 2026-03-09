@@ -1,0 +1,355 @@
+/* ============================================
+   PROFILE SIDEBAR - IMPROVED & COMPACT
+   ============================================ */
+
+.profile-sidebar {
+  width: 280px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  position: sticky;
+  top: 88px; /* Below navbar */
+  height: fit-content;
+  max-height: calc(100vh - 108px);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============================================
+   PROFILE PICTURE SECTION
+   ============================================ */
+
+.profile-picture-section {
+  padding: 2rem 1.5rem 1.5rem;
+  background: linear-gradient(135deg, #6D957F 0%, #5a7d6b 100%);
+  color: #fff;
+  text-align: center;
+}
+
+.profile-picture-wrapper {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 1rem;
+  position: relative;
+  cursor: pointer;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4px solid rgba(255, 255, 255, 0.3);
+  transition: all 0.3s ease;
+}
+
+.profile-picture-wrapper:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+  transform: scale(1.05);
+}
+
+.profile-picture {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Overlay on hover */
+.picture-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.profile-picture-wrapper:hover .picture-overlay {
+  opacity: 1;
+}
+
+.picture-overlay i {
+  font-size: 2rem;
+}
+
+.picture-overlay span {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Profile Info */
+.profile-info {
+  margin-top: 0.5rem;
+}
+
+.profile-name {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  color: #fff;
+}
+
+.profile-email {
+  font-size: 0.85rem;
+  opacity: 0.9;
+  margin-bottom: 0.75rem;
+  word-break: break-word;
+}
+
+.profile-points {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.profile-points i {
+  color: #ffc107;
+  font-size: 1rem;
+}
+
+/* ============================================
+   SIDEBAR NAVIGATION
+   ============================================ */
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.sidebar-menu {
+  list-style: none;
+  margin: 0;
+  padding: 0.75rem 0;
+}
+
+.menu-item {
+  margin: 0;
+}
+
+.menu-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 1.5rem;
+  color: #2c3e50;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.menu-link i {
+  font-size: 1.1rem;
+  width: 20px;
+  text-align: center;
+  color: #6D957F;
+  transition: all 0.3s ease;
+}
+
+.menu-link span {
+  flex: 1;
+}
+
+/* Hover effect */
+.menu-link:hover {
+  background: #f8f9fa;
+  color: #6D957F;
+  padding-left: 1.75rem;
+}
+
+.menu-link:hover i {
+  transform: scale(1.15);
+}
+
+/* Active state */
+.menu-item.active .menu-link {
+  background: linear-gradient(to right, rgba(109, 149, 127, 0.1), transparent);
+  color: #6D957F;
+  font-weight: 600;
+  border-left: 4px solid #6D957F;
+  padding-left: calc(1.5rem - 4px);
+}
+
+.menu-item.active .menu-link i {
+  color: #6D957F;
+  transform: scale(1.1);
+}
+
+/* Divider */
+.menu-divider {
+  height: 1px;
+  background: #e0e6ed;
+  margin: 0.75rem 1.5rem;
+}
+
+/* Logout item */
+.logout-item {
+  margin-top: 0.5rem;
+}
+
+.logout-link {
+  color: #dc3545;
+}
+
+.logout-link i {
+  color: #dc3545;
+}
+
+.logout-link:hover {
+  background: rgba(220, 53, 69, 0.05);
+  color: #c82333;
+}
+
+.logout-link:hover i {
+  color: #c82333;
+}
+
+/* ============================================
+   NOTIFICATION TOAST
+   ============================================ */
+
+.notification {
+  position: fixed;
+  top: 88px;
+  right: 20px;
+  background: #fff;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 10000;
+  transform: translateX(400px);
+  opacity: 0;
+  transition: all 0.3s ease;
+  min-width: 280px;
+}
+
+.notification.show {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.notification-success {
+  border-left: 4px solid #28a745;
+}
+
+.notification-success i {
+  color: #28a745;
+  font-size: 1.5rem;
+}
+
+.notification-error {
+  border-left: 4px solid #dc3545;
+}
+
+.notification-error i {
+  color: #dc3545;
+  font-size: 1.5rem;
+}
+
+.notification span {
+  flex: 1;
+  font-size: 0.95rem;
+  color: #2c3e50;
+  font-weight: 500;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 968px) {
+  .profile-sidebar {
+    width: 100%;
+    position: static;
+    margin-bottom: 2rem;
+    max-height: none;
+  }
+
+  .profile-picture-wrapper {
+    width: 100px;
+    height: 100px;
+  }
+
+  .profile-name {
+    font-size: 1.2rem;
+  }
+
+  .sidebar-menu {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+    padding: 1rem;
+  }
+
+  .menu-divider {
+    display: none;
+  }
+
+  .menu-link {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+    padding: 1rem;
+    border-radius: 12px;
+  }
+
+  .menu-link:hover {
+    padding-left: 1rem;
+  }
+
+  .menu-item.active .menu-link {
+    border-left: none;
+    border-bottom: 3px solid #6D957F;
+    padding-left: 1rem;
+  }
+
+  .logout-item {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 576px) {
+  .sidebar-menu {
+    grid-template-columns: 1fr;
+  }
+
+  .notification {
+    left: 20px;
+    right: 20px;
+    min-width: auto;
+  }
+}
+
+/* ============================================
+   SCROLLBAR STYLING
+   ============================================ */
+
+.sidebar-nav::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-nav::-webkit-scrollbar-track {
+  background: #f8f9fa;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: #6D957F;
+  border-radius: 3px;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb:hover {
+  background: #5a7d6b;
+}

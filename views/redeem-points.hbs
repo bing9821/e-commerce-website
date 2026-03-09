@@ -1,0 +1,312 @@
+{{#section 'head'}}
+  <link rel="stylesheet" href="/css/redeem-points.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+{{/section}}
+
+<div class="redeem-points-wrapper">
+  <div class="redeem-points-container">
+    
+    <h1 class="page-title">
+      <i class="fas fa-star"></i>
+      Redeem Points
+    </h1>
+
+    <!-- Points Balance Card -->
+    <div class="points-balance-card">
+      <div class="balance-content">
+        <div class="balance-icon">
+          <i class="fas fa-coins"></i>
+        </div>
+        <div class="balance-info">
+          <p class="balance-label">Your Points Balance</p>
+          <p class="balance-amount">{{userPoints}}</p>
+        </div>
+      </div>
+      <a href="#points-history" class="view-history-link">
+        <i class="fas fa-history"></i>
+        View History
+      </a>
+    </div>
+
+    <!-- How It Works -->
+    <div class="info-card">
+      <h3><i class="fas fa-info-circle"></i> How It Works</h3>
+      <div class="info-grid">
+        <div class="info-item">
+          <i class="fas fa-shopping-cart"></i>
+          <p><strong>Earn Points:</strong> Get 1 point for every RM1 spent</p>
+        </div>
+        <div class="info-item">
+          <i class="fas fa-ticket-alt"></i>
+          <p><strong>Redeem Vouchers:</strong> Exchange points for discount vouchers</p>
+        </div>
+        <div class="info-item">
+          <i class="fas fa-tag"></i>
+          <p><strong>Use at Checkout:</strong> Apply voucher code to get discount</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Points Summary -->
+    <div class="points-summary-card">
+      <h3><i class="fas fa-chart-bar"></i> Your Points Summary</h3>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-icon total-spent">
+            <i class="fas fa-money-bill-wave"></i>
+          </div>
+          <div class="summary-info">
+            <p class="summary-label">Total Spent</p>
+            <p class="summary-value">RM{{totalSpent}}</p>
+          </div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-icon points-earned">
+            <i class="fas fa-plus-circle"></i>
+          </div>
+          <div class="summary-info">
+            <p class="summary-label">Points Earned</p>
+            <p class="summary-value">{{totalPointsEarned}}</p>
+          </div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-icon points-redeemed">
+            <i class="fas fa-minus-circle"></i>
+          </div>
+          <div class="summary-info">
+            <p class="summary-label">Points Redeemed</p>
+            <p class="summary-value">{{totalPointsRedeemed}}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Available Vouchers -->
+    <div class="vouchers-section">
+      <h2><i class="fas fa-gift"></i> Available Vouchers</h2>
+      
+      {{#if vouchers.length}}
+        <div class="vouchers-grid">
+          {{#each vouchers}}
+            <div class="voucher-card {{#if (lt ../userPoints this.pointsCost)}}disabled{{/if}}">
+              <div class="voucher-header">
+                <div class="voucher-icon">
+                  <i class="fas fa-ticket-alt"></i>
+                </div>
+                <div class="voucher-points">
+                  <span class="points-cost">{{this.pointsCost}}</span>
+                  <span class="points-label">points</span>
+                </div>
+              </div>
+
+              <div class="voucher-body">
+                <h3 class="voucher-name">{{this.name}}</h3>
+                <p class="voucher-description">{{this.description}}</p>
+                
+                <div class="voucher-details">
+                  <div class="detail-item">
+                    <i class="fas fa-tag"></i>
+                    {{#ifEquals this.discountType 'percentage'}}
+                      {{this.discountValue}}% OFF
+                    {{else}}
+                      RM{{this.discountValue}} OFF
+                    {{/ifEquals}}
+                  </div>
+                  
+                  {{#if this.minPurchase}}
+                    <div class="detail-item">
+                      <i class="fas fa-shopping-cart"></i>
+                      Min. purchase: RM{{this.minPurchase}}
+                    </div>
+                  {{/if}}
+                  
+                  {{#if this.validUntil}}
+                    <div class="detail-item">
+                      <i class="fas fa-calendar"></i>
+                      Valid until: {{formatDate this.validUntil}}
+                    </div>
+                  {{/if}}
+                  
+                  {{#if (ne this.stock -1)}}
+                    <div class="detail-item">
+                      <i class="fas fa-box"></i>
+                      Stock: {{this.stock}} left
+                    </div>
+                  {{/if}}
+                </div>
+              </div>
+
+              <div class="voucher-footer">
+                {{#if (lt ../userPoints this.pointsCost)}}
+                  <button class="btn btn-disabled" disabled>
+                    <i class="fas fa-lock"></i>
+                    Need {{subtract this.pointsCost ../userPoints}} more points
+                  </button>
+                {{else}}
+                  <button class="btn btn-primary redeem-btn" data-voucher-id="{{this._id}}" data-voucher-name="{{this.name}}" data-points="{{this.pointsCost}}">
+                    <i class="fas fa-gift"></i>
+                    Redeem Now
+                  </button>
+                {{/if}}
+              </div>
+            </div>
+          {{/each}}
+        </div>
+      {{else}}
+        <div class="empty-state">
+          <i class="fas fa-inbox"></i>
+          <p>No vouchers available at the moment</p>
+        </div>
+      {{/if}}
+    </div>
+
+    <!-- My Redeemed Vouchers -->
+    {{#if redeemedVouchers.length}}
+      <div class="redeemed-section">
+        <h2><i class="fas fa-ticket-alt"></i> My Vouchers</h2>
+        
+        <div class="redeemed-grid">
+          {{#each redeemedVouchers}}
+            <div class="redeemed-card status-{{this.status}}">
+              <div class="redeemed-header">
+                <span class="redeem-id">{{this.redeemId}}</span>
+                <span class="status-badge">{{this.status}}</span>
+              </div>
+              
+              <div class="redeemed-body">
+                <h4>{{this.voucherId.name}}</h4>
+                <div class="voucher-code-box">
+                  <span class="code-label">Voucher Code:</span>
+                  <span class="voucher-code">{{this.voucherCode}}</span>
+                  <button class="copy-btn" onclick="copyCode('{{this.voucherCode}}')">
+                    <i class="fas fa-copy"></i>
+                  </button>
+                </div>
+                
+                <div class="redeemed-details">
+                  <p><i class="fas fa-calendar"></i> Redeemed: {{formatDate this.redeemedAt}}</p>
+                  <p><i class="fas fa-clock"></i> Expires: {{formatDate this.expiresAt}}</p>
+                </div>
+              </div>
+            </div>
+          {{/each}}
+        </div>
+      </div>
+    {{/if}}
+
+    <!-- Points History -->
+    <div class="points-history-section" id="points-history">
+      <h2><i class="fas fa-history"></i> Points History</h2>
+      
+      {{#if pointsHistory.length}}
+        <div class="history-list">
+          {{#each pointsHistory}}
+            <div class="history-item type-{{this.type}}">
+              <div class="history-icon">
+                {{#ifEquals this.type 'earned'}}
+                  <i class="fas fa-plus-circle"></i>
+                {{else}}
+                  <i class="fas fa-minus-circle"></i>
+                {{/ifEquals}}
+              </div>
+              <div class="history-details">
+                <p class="history-description">{{this.description}}</p>
+                <p class="history-date">{{formatDate this.date}}</p>
+              </div>
+              <div class="history-amount {{this.type}}">
+                {{#ifEquals this.type 'earned'}}+{{/ifEquals}}{{this.amount}}
+              </div>
+            </div>
+          {{/each}}
+        </div>
+      {{else}}
+        <div class="empty-state">
+          <i class="fas fa-history"></i>
+          <p>No points history yet</p>
+        </div>
+      {{/if}}
+    </div>
+
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal-overlay" id="successModal" style="display: none;">
+  <div class="modal-content">
+    <i class="fas fa-check-circle success-icon"></i>
+    <h2>Voucher Redeemed!</h2>
+    <p>Your voucher has been successfully redeemed.</p>
+    <div class="modal-details">
+      <p><strong>Redeem ID:</strong> <span id="modalRedeemId"></span></p>
+      <p><strong>Voucher Code:</strong> <span id="modalVoucherCode" class="voucher-code"></span></p>
+      <p><strong>Remaining Points:</strong> <span id="modalRemainingPoints"></span></p>
+    </div>
+    <button class="btn btn-primary" onclick="closeModal()">
+      <i class="fas fa-check"></i>
+      Got It!
+    </button>
+  </div>
+</div>
+
+{{#section 'scripts'}}
+<script>
+  // Redeem voucher
+  document.querySelectorAll('.redeem-btn').forEach(btn => {
+    btn.addEventListener('click', async function() {
+      const voucherId = this.dataset.voucherId;
+      const voucherName = this.dataset.voucherName;
+      const points = this.dataset.points;
+      
+      if (!confirm(`Redeem "${voucherName}" for ${points} points?`)) {
+        return;
+      }
+      
+      this.disabled = true;
+      this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Redeeming...';
+      
+      try {
+        const response = await fetch('/redeem-points/redeem', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ voucherId })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          document.getElementById('modalRedeemId').textContent = data.redeemId;
+          document.getElementById('modalVoucherCode').textContent = data.voucherCode;
+          document.getElementById('modalRemainingPoints').textContent = data.remainingPoints;
+          document.getElementById('successModal').style.display = 'flex';
+          
+          setTimeout(() => {
+            location.reload();
+          }, 3000);
+        } else {
+          alert(data.message);
+          this.disabled = false;
+          this.innerHTML = '<i class="fas fa-gift"></i> Redeem Now';
+        }
+      } catch (error) {
+        console.error('Redeem error:', error);
+        alert('Server error. Please try again.');
+        this.disabled = false;
+        this.innerHTML = '<i class="fas fa-gift"></i> Redeem Now';
+      }
+    });
+  });
+
+  // Copy voucher code
+  function copyCode(code) {
+    navigator.clipboard.writeText(code).then(() => {
+      alert('Voucher code copied!');
+    });
+  }
+
+  // Close modal
+  function closeModal() {
+    document.getElementById('successModal').style.display = 'none';
+    location.reload();
+  }
+</script>
+{{/section}}

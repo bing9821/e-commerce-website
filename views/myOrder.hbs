@@ -1,0 +1,83 @@
+{{#section 'head'}}
+  <link rel="stylesheet" href="/css/track-order.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+{{/section}}
+
+<div class="track-order-wrapper">
+  <div class="track-order-container">
+    
+    <h1 class="page-title">
+      <i class="fas fa-list-alt"></i>
+      My Orders
+    </h1>
+
+    {{#if orders.length}}
+      <div class="orders-list">
+        {{#each orders}}
+          <div class="order-card">
+            <div class="order-card-header">
+              <div class="order-info">
+                <span class="order-id">{{this.orderId}}</span>
+                <span class="order-date">
+                  <i class="fas fa-calendar"></i>
+                  {{formatDate this.createdAt}}
+                </span>
+              </div>
+              <div class="order-status-badge status-{{this.status}}">
+                {{this.status}}
+              </div>
+            </div>
+
+            <div class="order-card-body">
+              <div class="order-items-preview">
+                {{#each this.items}}
+                  <div class="item-preview">
+                    <img src="{{this.image}}" alt="{{this.productName}}" onerror="this.src='/images/placeholder.jpg'">
+                  </div>
+                {{/each}}
+                {{#if (gt this.items.length 3)}}
+                  <div class="item-preview more">
+                    +{{subtract this.items.length 3}}
+                  </div>
+                {{/if}}
+              </div>
+
+              <div class="order-total">
+                <span class="label">Total:</span>
+                <span class="amount">RM{{this.pricing.total}}</span>
+              </div>
+            </div>
+
+            <div class="order-card-footer">
+              <form action="/track-order" method="POST" style="display: inline;">
+                <input type="hidden" name="orderId" value="{{this.orderId}}">
+                <button type="submit" class="btn btn-primary btn-sm">
+                  <i class="fas fa-search"></i>
+                  Track Order
+                </button>
+              </form>
+              
+              {{#ifEquals this.status 'delivered'}}
+                <a href="/products" class="btn btn-secondary btn-sm">
+                  <i class="fas fa-shopping-cart"></i>
+                  Buy Again
+                </a>
+              {{/ifEquals}}
+            </div>
+          </div>
+        {{/each}}
+      </div>
+    {{else}}
+      <div class="empty-state">
+        <i class="fas fa-shopping-bag"></i>
+        <h3>No Orders Yet</h3>
+        <p>Start shopping to see your orders here!</p>
+        <a href="/products" class="btn btn-primary">
+          <i class="fas fa-shopping-cart"></i>
+          Start Shopping
+        </a>
+      </div>
+    {{/if}}
+
+  </div>
+</div>

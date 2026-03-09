@@ -1,0 +1,550 @@
+/* consolidated and fixed home.css */
+
+/* ⭐ ONLY apply flex layout on home page - scope to .home-page class */
+.home-page body,
+body.home-page {
+    /* layout */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* General body styles that apply everywhere */
+body {
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(to bottom,  #E1C0C1 100%, #6D957F);
+    /* if your nav is fixed, keep a top padding so content isn't hidden */
+    padding-top: 56px;
+}
+
+.home-page main {
+    flex-grow: 1;
+}
+
+/* custom element or slider tag (safe fallback) */
+main, my-slider {
+    display: block;
+    width: 100%;
+}
+
+/* Hero (overlay slider with centered content) */
+.hero{
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    margin: 0 auto 40px;
+}
+.hero .slider{
+    width: 100%;
+    height: 70vh; /* hero height */
+    max-width: none;
+    border-radius: 0;
+    margin: 0;
+}
+.hero .slides{
+    height: 100%;
+}
+/* make slides full-width so slider JS/CSS can position them correctly */
+.hero .slide{
+    width: 100%;
+}
+.hero .slide img{
+    width: 100%;
+    height: auto; /* avoid forcing zero height */
+    object-fit: cover;
+}
+.hero-content{
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: #092;
+    text-align: center;
+    padding: 20px 24px;
+    backdrop-filter: blur(4px);
+}
+.hero-content h1{
+    font-size: 2.2rem;
+    margin: 0 0 8px;
+}
+.hero-content p{
+    margin: 0 0 16px;
+    font-size: 1.05rem;
+}
+.btn{
+    display: inline-block;
+    background: #5f967c;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+@media (max-width: 700px){
+    .hero .slider{ height: 50vh; }
+    .hero-content h1{ font-size: 1.4rem; }
+}
+
+.view-more-container {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin: 16px 20px; 
+}
+
+/* The text-link style for "View more" */
+.view-more-btn {
+    background-color: transparent;
+    border: none;
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: bold;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    position: relative;
+    transition: transform 0.3s ease;
+}
+
+.view-more-btn::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: #5f967c;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease-out;
+}
+
+.view-more-btn:hover {
+    cursor: pointer;
+    transform: translateX(5px);
+}
+
+.view-more-btn:hover::after {
+    transform: scaleX(1);
+}
+
+/* ============================================
+   WORLD PLACES - 3D CARD ANIMATION
+   ============================================ */
+
+.niukee-section {
+  min-height: 100vh;
+  padding: 40px 20px 60px; /* ⭐ REDUCED top padding from 60px to 40px */
+  margin: 0 auto;
+}
+
+.niukee-title {
+  color: #fff; /* ⭐ CHANGED to white for better contrast */
+  text-align: center;
+  margin-top: 0; /* ⭐ REMOVED top margin */
+  margin-bottom: 80px; /* ⭐ INCREASED bottom margin for better spacing */
+  letter-spacing: 2px;
+  font-size: 32px;
+  font-weight: 700;
+  text-shadow: 2px 2px 8px rgba(0,0,0,0.3); /* ⭐ ADDED text shadow for depth */
+  position: relative;
+  padding-bottom: 20px;
+}
+
+/* ⭐ ADDED decorative underline for the title */
+.niukee-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 4px;
+  background: linear-gradient(to right, transparent, #fff, transparent);
+  border-radius: 2px;
+}
+
+/* ⭐ WRAPPER - CARD CONTAINER */
+.niukee-section .wrapper {
+  position: relative;
+  margin: 0 auto;
+  width: 300px;
+  height: 500px; /* Increased from 500px to provide more space for text */
+  perspective: 900px;
+  margin-top: 60px; /* ⭐ REDUCED from 100px */
+}
+
+/* ⭐ CARD CONTAINER */
+.niukee-section .container {
+  position: absolute;
+  top: 0%;
+  width: 100%;
+  height: 100%;
+  transition: 0.4s all ease;
+  transform: rotateX(60deg) scale(0.7);
+  box-shadow: 0px 20px 50px rgba(0,0,0,0.4);
+  animation: entry 1s linear 1;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+@keyframes entry {
+  0% {
+    top: -20%;
+    opacity: 0.1;
+  }
+  100% {
+    top: 0%;
+  }
+}
+
+/* ⭐ CARD HOVER EFFECT - FIXED SPACING */
+.niukee-section .container:hover {
+  cursor: pointer;
+  transform: rotate(0deg) scale(1.05) translateY(0px); /* ⭐ CHANGED scale and removed translateY */
+  transition: 0.5s all ease;
+  perspective: 900;
+  z-index: 99 !important;
+  box-shadow: 0px 30px 80px rgba(0,0,0,0.5); /* ⭐ ENHANCED shadow on hover */
+}
+
+/* ⭐ CARD POSITIONS & COLORS - INCREASED SPACING */
+.niukee-section #card1 {
+  background: linear-gradient(to bottom, #eba65b 30%, #d99267 100%);
+  z-index: 300;
+  left: -120%; /* ⭐ CHANGED from 0 to -120% for better spacing */
+}
+
+.niukee-section #card2 {
+  background: linear-gradient(to bottom, #59476f 30%, #7b88d1 100%);
+  box-shadow: 0px 20px 100px rgba(0,0,0,0.4);
+  left: 0%; /* ⭐ CHANGED from 100% to 0% (center card) */
+  z-index: 200;
+}
+
+.niukee-section #card3 {
+  left: 120%; /* ⭐ CHANGED from -100% to 120% for better spacing */
+  z-index: 100;
+  background: linear-gradient(to bottom, #59476f 30%, #7b88d1 100%);
+  box-shadow: 0px 20px 100px rgba(0,0,0,0.4);
+}
+
+/* ⭐ IMAGE SECTION */
+.niukee-section .image {
+  position: absolute;
+  top: 0%;
+  left: 0%;
+  width: 100%;
+  height: 40%; /* Reduced from 45% */
+  overflow: hidden;
+}
+
+.niukee-section .image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.niukee-section .container:hover .image img {
+  transform: scale(1.1);
+}
+
+/* ⭐ STORY SECTION */
+.niukee-section .story {
+  position: absolute;
+  top: 40%; /* Adjusted from 45% */
+  left: 0%;
+  height: 60%; /* Increased from 55% */
+  width: 100%;
+  z-index: 30;
+  padding: 20px 15px; /* ⭐ REDUCED horizontal padding */
+  position: relative; /* Added to make .info position relative to .story */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.niukee-section #story1 {
+  background: linear-gradient(to bottom, #eba65b 0%, #d99267 40%);
+}
+
+.niukee-section #story2 {
+  background: linear-gradient(to top, #5b62a2 0%, #7b88d1 100%);
+}
+
+.niukee-section #story3 {
+  background: linear-gradient(to top, #5b62a2 0%, #7b88d1 120%);
+}
+
+/* ⭐ INFO TEXT - IMPROVED ALIGNMENT */
+.niukee-section .info {
+  width: auto;
+  padding: 0;
+}
+
+.niukee-section .info h3 {
+  text-align: center;
+  text-shadow: 0px 0px 10px #eee;
+  color: #eee;
+  letter-spacing: 2px;
+  font-size: 22px; /* ⭐ SLIGHTLY reduced */
+  font-weight: 700;
+  margin-bottom: 12px; /* ⭐ REDUCED margin */
+}
+
+.niukee-section .info p {
+  font-size: 12px; /* Reduced from 13px for better fit */
+  color: #fff;
+  padding: 0px 15px; /* ⭐ REDUCED padding from 20px */
+  line-height: 160%; /* ⭐ INCREASED line height for readability */
+  text-align: justify; /* Changed to justify for even text distribution */
+  letter-spacing: 0.5px; /* ⭐ REDUCED letter spacing */
+  text-shadow: 0px 1px 3px rgba(0,0,0,0.3);
+}
+
+/* ⭐ RESPONSIVE DESIGN */
+@media (max-width: 1200px) {
+  .niukee-section .wrapper {
+    width: 280px;
+    height: 528px; /* Adjusted proportionally */
+  }
+  
+  /* Adjust card spacing for smaller screens */
+  .niukee-section #card1 { left: -110%; }
+  .niukee-section #card3 { left: 110%; }
+}
+
+@media (max-width: 768px) {
+  .niukee-title {
+    font-size: 24px;
+    margin-bottom: 40px;
+  }
+
+  .niukee-section .wrapper {
+    width: 260px;
+    height: 495px; /* Adjusted */
+    margin-top: 40px; /* ⭐ REDUCED */
+  }
+
+  /* Stack cards vertically on mobile */
+  .niukee-section #card1 {
+    left: 0;
+    top: 0;
+  }
+
+  .niukee-section #card2 {
+    left: 0;
+    top: 120%;
+  }
+
+  .niukee-section #card3 {
+    left: 0;
+    top: 240%;
+  }
+
+  .niukee-section .wrapper {
+    height: 1650px; /* Adjusted */
+  }
+
+  .niukee-section .container {
+    transform: rotateX(0deg) scale(0.9);
+  }
+
+  .niukee-section .container:hover {
+    transform: scale(1);
+  }
+  
+  /* ⭐ Reset text alignment for mobile */
+  .niukee-section .info p {
+    text-align: justify;
+  }
+}
+
+@media (max-width: 480px) {
+  .niukee-section .wrapper {
+    width: 90%;
+    max-width: 320px;
+  }
+
+  .niukee-title {
+    font-size: 20px;
+    padding: 0 20px;
+  }
+
+  .niukee-section .info p {
+    font-size: 12px; /* Reduced */
+    padding: 0 12px;
+  }
+}
+
+
+/* waterfall layout style */
+.waterfall {
+    margin: 20px;
+    column-count: 5;
+    column-gap: 20px;
+}
+
+/* Image and Caption Styles */
+.waterfall .img {
+    position: relative;
+    margin-bottom: 20px;
+    break-inside: avoid;
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.3s ease; /* ⭐ ADDED smooth transition */
+}
+
+/* ⭐ ADDED hover effect for waterfall images */
+.waterfall .img:hover {
+    transform: translateY(-5px);
+}
+
+.waterfall .img img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform 0.4s ease;
+}
+.waterfall .img:hover img {
+    transform: scale(1.05);
+}
+.waterfall .caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: linear-gradient(to top, rgba(0,0,0,0.8), rgba(0,0,0,0));
+    color: white;
+    padding: 25px 15px 15px;
+    box-sizing: border-box;
+    transform: translateY(100%);
+    opacity: 0;
+    transition: transform 0.4s ease, opacity 0.4s ease;
+}
+.waterfall .img:hover .caption {
+    transform: translateY(0);
+    opacity: 1;
+}
+.waterfall .caption h3 {
+    margin: 0;
+    font-size: 1.2em;
+}
+
+/* Responsive */
+@media screen and (max-width: 1200px) { .waterfall { column-count: 4; } }
+@media screen and (max-width: 1024px) { .waterfall { column-count: 3; } }
+@media screen and (max-width: 750px)  { .waterfall { column-count: 2; } }
+@media screen and (max-width: 567px)  { .waterfall { column-count: 1; } }
+
+/* Modal styling for home page */
+.custom-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    animation: fadeIn 0.3s ease;
+}
+
+.custom-modal.show {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: white;
+    padding: 40px 30px;
+    border-radius: 15px;
+    text-align: center;
+    max-width: 400px;
+    width: 90%;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    animation: slideDown 0.4s ease;
+}
+
+.modal-icon {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 20px auto;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+}
+
+.modal-icon.success {
+    background: linear-gradient(135deg, #6DD5FA 0%, #2980B9 100%);
+    color: white;
+}
+
+.modal-icon.success::before {
+    content: '✓';
+}
+
+.modal-content h2 {
+    margin: 0 0 15px 0;
+    color: #333;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.modal-content p {
+    margin: 0 0 25px 0;
+    color: #666;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.modal-btn {
+    background: linear-gradient(135deg, #6D957F 0%, #5a8a6b 100%);
+    color: white;
+    border: none;
+    padding: 12px 40px;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.modal-btn:hover {
+    background: linear-gradient(135deg, #5a8a6b 0%, #4a7559 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(109, 149, 127, 0.3);
+}
+
+.modal-btn:active {
+    transform: translateY(0);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

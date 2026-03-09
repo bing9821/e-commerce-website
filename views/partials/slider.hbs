@@ -1,0 +1,48 @@
+<!-- File: views/partials/slider.hbs -->
+<!-- This is the corrected HBS partial. It contains ONLY the slider's HTML structure. -->
+
+<div class="slider">
+
+    <!-- Radio buttons (the "brains" of the slider) -->
+    <input type="radio" name="radio-btn" id="radio1" checked>
+    <input type="radio" name="radio-btn" id="radio2">
+    <input type="radio" name="radio-btn" id="radio3">
+    <input type="radio" name="radio-btn" id="radio4">
+
+    <!-- Slides wrapper -->
+    <div class="slides">
+        <!-- 
+          CORRECTED PATHS: These now point to your public/images folder.
+          This is the biggest and most important change.
+        -->
+        <div class="slide first">
+            <img src="/images/1.jpg" alt="Shop Name">
+        </div>
+        <div class="slide second">
+            <img src="/images/2.jpg" alt="Pomelo">
+        </div>
+        <div class="slide third">
+            <img src="/images/3.jpg" alt="Snacks">
+        </div>
+        <div class="slide fourth">
+            <img src="/images/4.jpeg" alt="Coffee">
+        </div>
+    </div>
+
+    <!-- Automatic navigation indicators (the bars that fill up) -->
+    <div class="navigation-auto">
+        <div class="auto-btn1"></div>
+        <div class="auto-btn2"></div>
+        <div class="auto-btn3"></div>
+        <div class="auto-btn4"></div>
+    </div>
+
+    <!-- Manual navigation controls (the clickable dots) -->
+    <div class="navigation-manual">
+        <label for="radio1" class="manual-btn"></label>
+        <label for="radio2" class="manual-btn"></label>
+        <label for="radio3" class="manual-btn"></label>
+        <label for="radio4" class="manual-btn"></label>
+    </div>
+
+</div>

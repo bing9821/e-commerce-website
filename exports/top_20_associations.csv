@@ -1,0 +1,21 @@
+Rank,Product A,Product B,Support (%),Confidence (%),Lift,Strength
+1,"Dahfa Dried Fish Fillet","Salted Egg Cheesy Fish Skin",15.00,88.24,5.88,Very Strong 🔥
+2,"Lok Kee Sesame Crispy Biscuits","Salted Egg Cheesy Fish Skin",15.00,83.33,5.56,Very Strong 🔥
+3,"CheckHup Teh Tarik","HICOMI Premium Ipoh White Coffee",2.00,33.33,5.56,Very Strong 🔥
+4,"Lok Kee Sesame Crispy Biscuits","Dahfa Dried Fish Fillet",15.00,83.33,4.90,Very Strong 🔥
+5,"Red and White Pomelo Duo (Small)","CheckHup Teh Tarik",2.00,28.57,4.76,Very Strong 🔥
+6,"Salted Egg Cheesy Fish Skin","Mee Hiong Yuen Groundnut",10.00,66.67,3.70,Very Strong 🔥
+7,"Guava","Salted Egg Cheesy Fish Skin",10.00,52.63,3.51,Very Strong 🔥
+8,"Dahfa Dried Fish Fillet","Mee Hiong Yuen Groundnut",10.00,58.82,3.27,Very Strong 🔥
+9,"Guava","Lok Kee Sesame Crispy Biscuits",11.00,57.89,3.22,Very Strong 🔥
+10,"Guava","Dahfa Dried Fish Fillet",10.00,52.63,3.10,Very Strong 🔥
+11,"Lok Kee Sesame Crispy Biscuits","Mee Hiong Yuen Groundnut",10.00,55.56,3.09,Very Strong 🔥
+12,"Pomelo","Guava",15.00,57.69,3.04,Very Strong 🔥
+13,"Guava","Mee Hiong Yuen Groundnut",10.00,52.63,2.92,Strong ⭐
+14,"Guava (Seedless) –Pomelo (Small) Fresh Pair","CheckHup Teh Tarik",1.00,16.67,2.78,Strong ⭐
+15,"Chang Jiang White Coffee","Mee Hiong Yuen Groundnut",15.00,48.39,2.69,Strong ⭐
+16,"Pomelo","Salted Egg Cheesy Fish Skin",10.00,38.46,2.56,Strong ⭐
+17,"Chang Jiang White Coffee","Guava",15.00,48.39,2.55,Strong ⭐
+18,"Red and White Pomelo Duo (Small)","Guava (Seedless) –Pomelo (Small) Fresh Pair",1.00,14.29,2.38,Strong ⭐
+19,"Red and White Pomelo Duo (Small)","HICOMI Premium Ipoh White Coffee",1.00,14.29,2.38,Strong ⭐
+20,"Pomelo","Dahfa Dried Fish Fillet",10.00,38.46,2.26,Strong ⭐

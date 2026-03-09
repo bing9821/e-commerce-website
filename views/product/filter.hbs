@@ -1,0 +1,69 @@
+<!-- File: views/product/filter.hbs -->
+
+<h3>Filter Product Records</h3>
+
+<!-- ACTION PATH CORRECTED: Now points to the new route -->
+<form action="/products/filter" method="POST" autocomplete="off">
+    <div class="form-group">
+        <label>Filter by Name</label>
+        <input type="text" class="form-control" name="name" placeholder="Filter By Name">
+    </div>
+    <div class="form-group">
+        <label>Filter by Category</label>
+        <input type="text" class="form-control" name="category" placeholder="Filter By Category">
+    </div>
+    <div class="form-group">
+        <label>Filter by Brand</label>
+        <input type="text" class="form-control" name="brand" placeholder="Filter By Brand">
+    </div>
+    <div class="form-group">
+        <button type="submit" class="btn btn-info">
+            <i class="fa fa-search"></i>
+            Filter
+        </button>
+    </div>
+</form>
+
+<hr>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Brand</th>
+            <th>Image</th>
+            <th>Edit</th>
+            <th>Delete</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#each list}}
+        <tr>
+            <td>{{ this.name }}</td>
+            <td>{{ this.category }}</td>
+            <td>{{ this.brand }}</td>
+            <td>
+                <!-- This link is okay, but let's make it more robust if we can -->
+                <a href="/products/image/{{ this._id }}"><i class="fa fa-file-image-o" aria-hidden="true"></i></a>
+            </td>
+            <td>
+                <!-- LINK CORRECTED: Points to the new /products/edit/:id route -->
+                <a href="/products/edit/{{ this._id }}"><i class="fa fa-pencil fa-lg" aria-hidden="true"></i></a>
+            </td>
+            <td>
+                <!-- LINK CORRECTED: Points to the new /products/delete/:id route -->
+                <a href="/products/delete/{{ this._id }}" onclick="return confirm('Are you sure to delete this record ?');"><i class="fa fa-trash fa-lg" aria-hidden="true"></i></a>
+            </td>
+        </tr>
+        {{/each}}
+    </tbody>
+</table>
+
+<hr>
+
+<!-- LINK CORRECTED: Points to the new /products/add route -->
+<a class="btn btn-secondary" href="/products/add">
+    <i class="fa fa-plus"></i>
+    Add New Product
+</a>

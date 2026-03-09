@@ -1,0 +1,87 @@
+.slider{
+    width: 800px;
+    height: 500px;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    margin: 30px auto; /* center horizontally without changing body layout */
+}
+
+.slides{
+    width: 400%; /* 4 slides laid out horizontally */
+    height: 100%;
+    display: flex;
+    transition: margin-left 0.6s ease;
+}
+
+.slide{
+    width: 25%; /* each slide takes 1/4 of the wide .slides container */
+    box-sizing: border-box;
+}
+
+.slide img{
+    /* keep original aspect ratio, avoid zoom/crop */
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain; /* fit inside the slide without cropping */
+    display: block;
+}
+
+/* hide radio inputs but keep them in the DOM for accessibility */
+.slider input[type="radio"]{
+    display: none;
+}
+
+/*css for manual slide navigation*/
+.navigation-manual{
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    pointer-events: none; /* let labels control clicks only */
+}
+
+.manual-btn{
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.6);
+    border: 2px solid #FFF9E1;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+/*hover is not a CSS property, but a pseudo-class; it’s a state added to the selector.*/
+/*Common pseudo-classes: :hover, :focus, :active, :checked, :disabled*/
+.manual-btn:hover{
+    background:#FFF9E1;
+}
+
+
+/* when a radio is checked, shift the .slides container to show the corresponding slide */
+/* "#" is an ID selector; "." is the class selector */
+#radio1:checked ~ .slides{ margin-left: 0; }
+#radio2:checked ~ .slides{ margin-left: -100%; }
+#radio3:checked ~ .slides{ margin-left: -200%; }
+#radio4:checked ~ .slides{ margin-left: -300%; }
+
+/* basic automatic navigation dots (visual only) */
+.navigation-auto{
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    display: flex;
+    gap: 6px;
+}
+.navigation-auto div{
+    width: 10px;
+    height: 6px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 3px;
+}

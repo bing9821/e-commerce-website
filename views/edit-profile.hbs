@@ -1,0 +1,301 @@
+{{#section 'head'}}
+  <link rel="stylesheet" href="/css/profile-sidebar.css">
+  <link rel="stylesheet" href="/css/edit_profile.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+{{/section}}
+
+<div class="profile-page-wrapper">
+  <div class="profile-page-container">
+    
+    <!-- Profile Sidebar -->
+    {{> profile-sidebar}}
+
+    <!-- Main Content -->
+    <div class="profile-main-content">
+      
+      <div class="content-header">
+        <h1><i class="fas fa-user-edit"></i> Edit Profile</h1>
+        <p>Update your personal information</p>
+      </div>
+
+      {{#if success}}
+        <div class="alert alert-success">
+          <i class="fas fa-check-circle"></i>
+          <span>{{success}}</span>
+        </div>
+      {{/if}}
+
+      {{#if error}}
+        <div class="alert alert-error">
+          <i class="fas fa-exclamation-circle"></i>
+          <span>{{error}}</span>
+        </div>
+      {{/if}}
+
+      <!-- Profile Form -->
+      <div class="profile-form-card">
+        
+        <!-- Profile Picture Section -->
+        <div class="profile-picture-upload">
+          <div class="picture-preview">
+            <img 
+              src="{{#if user.profilePictureUrl}}{{user.profilePictureUrl}}{{else}}/images/default-avatar.png{{/if}}" 
+              alt="Profile Picture" 
+              id="profilePicturePreview"
+              class="preview-image">
+            <div class="upload-overlay" id="uploadOverlay">
+              <i class="fas fa-camera"></i>
+              <span>Click to Change</span>
+            </div>
+          </div>
+          <input 
+            type="file" 
+            id="profilePictureUpload" 
+            accept="image/*" 
+            style="display: none;">
+          <div class="upload-info">
+            <p class="upload-title">Profile Picture</p>
+            <p class="upload-hint">Click on image to upload. Max size: 5MB. Formats: JPG, PNG, GIF</p>
+          </div>
+        </div>
+
+        <!-- Profile Information Form -->
+        <form id="profileForm" class="profile-form">
+          
+          <div class="form-group">
+            <label for="username">
+              <i class="fas fa-user"></i>
+              Username
+            </label>
+            <input 
+              type="text" 
+              id="username" 
+              name="username" 
+              value="{{user.username}}"
+              required
+              placeholder="Enter your username">
+          </div>
+
+          <div class="form-group">
+            <label for="email">
+              <i class="fas fa-envelope"></i>
+              Email Address
+            </label>
+            <input 
+              type="email" 
+              id="email" 
+              name="email" 
+              value="{{user.email}}"
+              disabled
+              class="disabled-input">
+            <small class="field-hint">Email cannot be changed</small>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">
+              <i class="fas fa-phone"></i>
+              Phone Number
+            </label>
+            <input 
+              type="tel" 
+              id="phone" 
+              name="phone" 
+              value="{{#if user.phone}}{{user.phone}}{{/if}}"
+              placeholder="Enter your phone number">
+          </div>
+
+          <div class="form-group">
+            <label>
+              <i class="fas fa-star"></i>
+              Points Balance
+            </label>
+            <div class="points-display">
+              <span class="points-value">{{#if user.points}}{{user.points}}{{else}}0{{/if}}</span>
+              <span class="points-label">points</span>
+              <a href="/redeem-points" class="redeem-link">
+                <i class="fas fa-gift"></i> Redeem
+              </a>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save"></i>
+              Save Changes
+            </button>
+            <a href="/" class="btn btn-secondary">
+              <i class="fas fa-times"></i>
+              Cancel
+            </a>
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+{{#section 'scripts'}}
+<script>
+  // Profile Picture Upload
+  const picturePreview = document.getElementById('profilePicturePreview');
+  const pictureUpload = document.getElementById('profilePictureUpload');
+  const uploadOverlay = document.getElementById('uploadOverlay');
+
+  // Click on picture to upload
+  if (picturePreview && uploadOverlay) {
+    picturePreview.addEventListener('click', () => {
+      pictureUpload.click();
+    });
+
+    uploadOverlay.addEventListener('click', (e) => {
+      e.stopPropagation();
+      pictureUpload.click();
+    });
+  }
+
+  // Handle file selection and upload
+  if (pictureUpload) {
+    pictureUpload.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        showNotification('Please select an image file', 'error');
+        return;
+      }
+
+      // Validate file size (5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        showNotification('Image size should be less than 5MB', 'error');
+        return;
+      }
+
+      // Preview image
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        picturePreview.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+
+      // Upload to server
+      const formData = new FormData();
+      formData.append('profilePicture', file);
+
+      try {
+        uploadOverlay.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Uploading...</span>';
+        
+        const response = await fetch('/profile/upload-picture', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          showNotification('Profile picture updated successfully!', 'success');
+          uploadOverlay.innerHTML = '<i class="fas fa-camera"></i><span>Click to Change</span>';
+          
+          // Update navbar profile picture if exists
+          const navProfilePic = document.querySelector('.sidebar .profile-pic');
+          if (navProfilePic) {
+            navProfilePic.src = data.profilePicture;
+          }
+        } else {
+          showNotification(data.message || 'Upload failed', 'error');
+          uploadOverlay.innerHTML = '<i class="fas fa-camera"></i><span>Click to Change</span>';
+          // Revert preview
+          picturePreview.src = '{{#if user.profilePictureUrl}}{{user.profilePictureUrl}}{{else}}/images/default-avatar.png{{/if}}';
+        }
+      } catch (error) {
+        console.error('Upload error:', error);
+        showNotification('Upload failed. Please try again.', 'error');
+        uploadOverlay.innerHTML = '<i class="fas fa-camera"></i><span>Click to Change</span>';
+        picturePreview.src = '{{#if user.profilePictureUrl}}{{user.profilePictureUrl}}{{else}}/images/default-avatar.png{{/if}}';
+      }
+    });
+  }
+
+  // Profile Form Submit
+  const profileForm = document.getElementById('profileForm');
+  if (profileForm) {
+    profileForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = {
+        username: document.getElementById('username').value,
+        phone: document.getElementById('phone').value
+      };
+
+      try {
+        const submitBtn = profileForm.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+        const response = await fetch('/profile/update', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(formData)
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          showNotification('Profile updated successfully!', 'success');
+          
+          // Update navbar profile name if exists
+          const navProfileName = document.querySelector('.sidebar .profile-name');
+          if (navProfileName) {
+            navProfileName.textContent = formData.username;
+          }
+          
+          setTimeout(() => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+          }, 1000);
+        } else {
+          showNotification(data.message || 'Update failed', 'error');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+        }
+      } catch (error) {
+        console.error('Update error:', error);
+        showNotification('Update failed. Please try again.', 'error');
+        const submitBtn = profileForm.querySelector('button[type="submit"]');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+      }
+    });
+  }
+
+  // Notification function
+  function showNotification(message, type) {
+    // Remove existing notifications
+    const existingNotifications = document.querySelectorAll('.notification');
+    existingNotifications.forEach(n => n.remove());
+
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+      <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+      <span>${message}</span>
+    `;
+    document.body.appendChild(notification);
+
+    setTimeout(() => {
+      notification.classList.add('show');
+    }, 10);
+
+    setTimeout(() => {
+      notification.classList.remove('show');
+      setTimeout(() => notification.remove(), 300);
+    }, 3000);
+  }
+</script>
+{{/section}}

@@ -1,0 +1,83 @@
+<!-- File: views/layouts/mainLayout.hbs -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIUKEE - {{pageTitle}}</title>
+
+     <link rel="stylesheet" href="/css/logout_modal.css">
+     <link rel="stylesheet" href="/css/product_catalog.css">
+     <link rel="stylesheet" href="/css/login.css">
+     
+
+
+    <!-- 2. LAYOUT COMPONENTS SECOND -->
+    <!-- These are used on every page, so load them next. -->
+    <link rel="stylesheet" href="/css/nav_bar.css">
+    <link rel="stylesheet" href="/css/footer.css">
+
+    <!-- 3. PAGE-SPECIFIC & COMPONENT STYLES LAST -->
+    <!-- These styles will now correctly override the global styles where needed. -->
+    <link rel="stylesheet" href="/css/home.css">
+    <link rel="stylesheet" href="/css/slider.css">
+    <link rel="stylesheet" href="/css/edit_profile.css">
+    <link rel="stylesheet" href="/css/addOrEdit.css">
+
+    <!-- ===== External Fonts & Icons ===== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Page-specific head content (CSS, meta tags, etc.) -->
+    {{{_sections.head}}}
+</head>
+<body>
+
+    <!-- This line tells HBS to find 'nav_bar.hbs' in the 'partials' folder and insert it here. -->
+    <site-nav>
+      {{> nav_bar}}
+    </site-nav>
+
+    {{!-- include the modal partial (it will be moved to body by main.js) --}}
+
+    <aside id="user-sidebar" class="sidebar" aria-hidden="true">
+    <!-- sidebar markup (profile, links) -->
+    </aside>
+    <div class="sidebar-backdrop" hidden></div>
+
+  
+    <!-- =================================================================== -->
+    <!--  THIS IS THE MAGIC SPOT                                             -->
+    <!--  The unique content from home.hbs, login.hbs, etc. will be          -->
+    <!--  injected right here.                                               -->
+    <main>
+        {{{body}}}
+    </main>
+    <!-- =================================================================== -->
+  
+  <logout-modal>
+    {{> logout_modal}}
+  </logout-modal>
+<!-- ...existing code... -->
+    <!-- END OF MODAL HTML -->
+
+    <!-- This line inserts your footer from the 'partials' folder. -->
+    {{> footer}}
+
+
+    <!-- site JS (served from public/) -->
+  <script src="/js/nav_bar.js"></script>
+  <script type="module" src="/js/Slider.js"></script>
+  <script src="/js/logout_modal.js"></script>
+
+  <!-- optional per-page JS -->
+  {{#if pageJS}}<script src="{{pageJS}}"></script>{{/if}}
+  {{#if pageJS2}}<script src="{{pageJS2}}"></script>{{/if}}
+
+  {{!-- render any scripts pushed via the {{#section 'scripts'}} helper --}}
+  {{{_sections.scripts}}}
+</body>
+</html>

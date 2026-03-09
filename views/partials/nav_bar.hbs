@@ -1,0 +1,156 @@
+<!-- File: views/partials/nav_bar.hbs (Fixed single copy) -->
+
+<nav class="site-nav" role="navigation" aria-label="Main">
+  <div class="menu">
+    <img src="/images/NIUKEE.png" alt="Site logo" class="site-logo">
+  </div>
+
+  <ul id="site-navigation" class="nav-list">
+    <li><a href="/">Home</a></li>
+    <li><a href="/#about">About</a></li>
+    <li class="has-sub">
+      <a href="/products" aria-haspopup="true" aria-expanded="false" class="sub-toggle">Products</a>
+      <div class="sub-menu" aria-hidden="true">
+        <a href="/products#new" class="option">New Arrivals</a>
+        <a href="/products#bundle" class="option">Bundle</a>
+        <a href="/products#fruits" class="option">Fruits</a>
+        <a href="/products#snacks" class="option">Snacks</a>
+        <a href="/products#drinks" class="option">Drinks</a>
+      </div>
+    </li>
+    <li><a href="/#contact">Contact</a></li>
+
+    {{#if isSeller}}
+      <li class="has-sub">
+        <a href="#" aria-haspopup="true" aria-expanded="false" class="sub-toggle">Seller Portal</a>
+        <div class="sub-menu" aria-hidden="true">
+          <a href="/products/list" class="option">Manage Products</a>
+          <a href="/products/add" class="option">Add New Product</a>
+        </div>
+      </li>
+    {{/if}}
+  </ul>
+
+  <div class="nav-right">
+    <a href="/cart" class="cart-button" aria-label="Shopping cart">
+      <i class="fa-solid fa-cart-shopping"></i>
+      <span class="cart-badge" id="cart-count">0</span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="site-navigation" aria-label="Open menu">
+      <img src="/images/hamburger.png" alt="Menu" class="hamburger-icon">
+    </button>
+  </div>
+
+  <!-- Customer sidebar -->
+  <aside id="user-sidebar" class="sidebar" aria-hidden="true">
+    <div class="sidebar-inner">
+      {{#if user}}
+        <div class="profile-area">
+          <div class="profile-pic-wrapper">
+            <img src="{{#if user.profilePictureUrl}}{{user.profilePictureUrl}}{{else}}/images/default-avatar.png{{/if}}" alt="Profile" class="profile-pic" id="sidebarProfilePic">
+            <div class="pic-overlay">
+              <i class="fas fa-camera"></i>
+            </div>
+            <input type="file" id="sidebarProfileUpload" accept="image/*" style="display: none;">
+          </div>
+          <div class="profile-name">{{user.username}}</div>
+          {{#if user.points}}
+            <div class="profile-points-badge">
+              <i class="fas fa-star"></i> {{user.points}} Points
+            </div>
+          {{/if}}
+        </div>
+
+        <nav class="user-links" aria-label="User menu">
+          <ul>
+            <li><a href="/my-orders"><i class="fa-solid fa-shopping-bag" aria-hidden="true"></i> My Orders</a></li>
+            <li><a href="/track-order"><i class="fa-solid fa-shipping-fast" aria-hidden="true"></i> Track Order</a></li>
+            <li><a href="/redeem-points"><i class="fa-solid fa-gift" aria-hidden="true"></i> Redeem Points</a></li>
+            <li class="menu-divider"></li>
+            <li>
+              <a href="#" id="logout-link" class="nav-link logout-link" role="button" aria-haspopup="dialog" aria-controls="logout-modal">
+                <i class="fa-solid fa-sign-out-alt" aria-hidden="true"></i> Logout
+              </a>
+            </li>
+          </ul>
+        </nav>
+      {{else}}
+        <div class="profile-area">
+          <img src="/images/default-avatar.png" alt="Profile" class="profile-pic">
+          <div class="profile-name">Guest</div>
+          <a href="/login" class="edit-profile-link">Login or Sign Up</a>
+        </div>
+      {{/if}}
+    </div>
+  </aside>
+
+  <div class="sidebar-backdrop" hidden></div>
+</nav>
+
+<!-- Profile Picture Upload Script -->
+<script>
+(function() {
+  const profilePicWrapper = document.querySelector('#user-sidebar .profile-pic-wrapper');
+  const profilePic = document.getElementById('sidebarProfilePic');
+  const uploadInput = document.getElementById('sidebarProfileUpload');
+  
+  if (profilePicWrapper && uploadInput && profilePic) {
+    // Click to upload
+    profilePicWrapper.addEventListener('click', () => {
+      uploadInput.click();
+    });
+    
+    // Handle file upload
+    uploadInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      if (!file.type.startsWith('image/')) {
+        alert('Please select an image file');
+        return;
+      }
+      
+      if (file.size > 5 * 1024 * 1024) {
+        alert('Image size should be less than 5MB');
+        return;
+      }
+      
+      // Preview immediately
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        profilePic.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      
+      // Upload to server
+      const formData = new FormData();
+      formData.append('profilePicture', file);
+      
+      try {
+        const response = await fetch('/profile/upload-picture', {
+          method: 'POST',
+          body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          // Show simple success message
+          const toast = document.createElement('div');
+          toast.style.cssText = 'position:fixed;top:20px;right:20px;background:#28a745;color:white;padding:12px 20px;border-radius:8px;z-index:99999;box-shadow:0 4px 12px rgba(0,0,0,0.2);font-size:14px;';
+          toast.innerHTML = '<i class="fas fa-check-circle"></i> Profile picture updated!';
+          document.body.appendChild(toast);
+          setTimeout(() => toast.remove(), 3000);
+        } else {
+          alert(data.message || 'Upload failed');
+          profilePic.src = '{{#if user.profilePictureUrl}}{{user.profilePictureUrl}}{{else}}/images/default-avatar.png{{/if}}';
+        }
+      } catch (error) {
+        console.error('Upload error:', error);
+        alert('Upload failed. Please try again.');
+        profilePic.src = '{{#if user.profilePictureUrl}}{{user.profilePictureUrl}}{{else}}/images/default-avatar.png{{/if}}';
+      }
+    });
+  }
+})();
+</script>

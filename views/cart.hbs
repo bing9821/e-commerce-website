@@ -1,0 +1,252 @@
+{{#section 'head'}}
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/cart.css">
+{{/section}}
+
+<div class="cart-container">
+  <h1><i class="fas fa-shopping-cart"></i> Shopping Cart</h1>
+  
+  {{#if cart}}
+    {{!-- ⭐ CART ITEMS --}}
+    <div class="cart-grid">
+      <div class="cart-main">
+        <div class="cart-items">
+          {{#each cart.items}}
+            <div class="cart-item" data-product-id="{{this.productId._id}}">
+              <div class="item-image">
+                <img src="{{#if this.productId.images.[0]}}{{this.productId.images.[0]}}{{else}}/images/placeholder.jpg{{/if}}" 
+                     alt="{{this.productId.productName}}"
+                     onerror="this.src='/images/placeholder.jpg'">
+              </div>
+              
+              <div class="item-details">
+                <h3>{{this.productId.productName}}</h3>
+                <p class="item-category">{{this.productId.category}}</p>
+                
+                {{!-- Show selected variants if they exist --}}
+                {{#if this.variants}}
+                <div class="item-variants">
+                  {{#if this.variants.color}}
+                    <span class="variant-badge"><i class="fas fa-palette"></i> {{this.variants.color}}</span>
+                  {{/if}}
+                  {{#if this.variants.size}}
+                    <span class="variant-badge"><i class="fas fa-ruler"></i> {{this.variants.size}}</span>
+                  {{/if}}
+                </div>
+                {{/if}}
+                
+                {{!-- Use actual cart item price (includes variant modifiers) --}}
+                <p class="item-price">RM{{formatPrice this.price}}</p>
+              </div>
+              
+              <div class="item-quantity">
+                <button class="qty-btn" onclick="updateQuantity('{{this.productId._id}}', {{this.quantity}}, -1)">
+                  <i class="fas fa-minus"></i>
+                </button>
+                <input type="number" value="{{this.quantity}}" min="1" readonly>
+                <button class="qty-btn" onclick="updateQuantity('{{this.productId._id}}', {{this.quantity}}, 1)">
+                  <i class="fas fa-plus"></i>
+                </button>
+              </div>
+              
+              <div class="item-total-section">
+                {{!-- Use cart item price (already includes variant modifiers) --}}
+                <p class="item-total">RM{{multiply this.price this.quantity}}</p>
+                <button class="remove-btn" onclick="removeFromCart('{{this.productId._id}}', { color: '{{this.variants.color}}', size: '{{this.variants.size}}' })">
+                  <i class="fas fa-trash"></i> Remove
+                </button>
+              </div>
+            </div>
+          {{/each}}
+        </div>
+        
+        {{!-- ⭐ READD SUGGESTION SECTION --}}
+        {{#if readdSuggestion}}
+        <div class="readd-suggestion-box">
+          <button class="readd-close-btn" onclick="closeReaddSuggestion()" title="View other suggestions">
+            <i class="fas fa-times"></i>
+          </button>
+          <div class="readd-header">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h4>Item Removed</h4>
+          </div>
+          
+          <p class="readd-message">
+            You just removed <strong>{{readdSuggestion.productName}}</strong>. Add it back?
+          </p>
+          
+          <div class="readd-product">
+            <img src="{{readdSuggestion.productImage}}" alt="{{readdSuggestion.productName}}" onerror="this.src='/images/placeholder.jpg'">
+            <div class="readd-details">
+              <h5>{{readdSuggestion.productName}}</h5>
+              <p class="readd-price">RM{{readdSuggestion.productPrice}}</p>
+              <p class="potential-savings">
+                <i class="fas fa-tag"></i> May unlock combo discounts
+              </p>
+            </div>
+          </div>
+          
+          <a 
+            class="readd-btn" 
+            href="/products/{{readdSuggestion.productId}}"
+          >
+            <i class="fas fa-eye"></i> View & Add to Cart
+          </a>
+        </div>
+        {{/if}}
+        
+        {{!-- ⭐ PRODUCT SUGGESTIONS SECTION --}}
+        <div class="suggestions-section" id="suggestionsSection">
+          <h3><i class="fas fa-lightbulb"></i> Unlock More Savings</h3>
+          <p class="suggestions-subtitle">Add these products to get combo deals!</p>
+          <div id="productSuggestions">
+            <p class="loading">
+              <i class="fas fa-spinner fa-spin"></i> Finding the best deals for you...
+            </p>
+          </div>
+        </div>
+        
+        {{!-- ⭐ MBA DISCOUNT SECTION --}}
+        <div class="mba-discount-section" id="mbaDiscountSection">
+          <h3><i class="fas fa-gift"></i> Available Combo Deals</h3>
+          <div id="availableDiscounts">
+            <p class="loading">
+              <i class="fas fa-spinner fa-spin"></i> Analyzing your cart...
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      {{!-- ⭐ CART SUMMARY --}}
+      <div class="cart-summary">
+        <h3 class="summary-title">Order Summary</h3>
+        
+        <div class="summary-row">
+          <span>Subtotal:</span>
+          <span id="subtotal">RM{{cartSubtotal}}</span>
+        </div>
+        
+        {{!-- ⭐ MBA DISCOUNT ROW --}}
+        <div class="summary-row discount-row combo-discount" id="mbaDiscountRow" style="display: {{#if cart.mbaDiscount}}flex{{else}}none{{/if}};">
+          <span>
+            <i class="fas fa-tags"></i> Combo Discount:
+            <small class="combo-deal-name" id="mbaDiscountName">{{cart.mbaDiscount.name}}</small>
+          </span>
+          <span class="discount-amount" id="mbaDiscountAmount">
+            -RM{{formatPrice cart.mbaDiscount.amount}}
+          </span>
+        </div>
+        
+        <div class="summary-row shipping">
+          <span>Shipping:</span>
+          <span id="shipping">Calculated at checkout</span>
+        </div>
+        
+        <div class="summary-row total total-row">
+          <span>Total:</span>
+          <span id="total">RM{{cartTotal}}</span>
+        </div>
+        
+        {{!-- ⭐ COMPACT SAVINGS BADGE --}}
+        {{#if cart.mbaDiscount.amount}}
+          <div class="savings-badge">
+            <i class="fas fa-check-circle"></i>
+            You saved RM{{formatPrice cart.mbaDiscount.amount}} with combo deals!
+          </div>
+        {{/if}}
+        
+        {{!-- ⭐ BUTTON CONTAINER WITH PROPER SPACING --}}
+        <div class="summary-actions">
+          <a href="/checkout" class="btn btn-primary btn-block checkout-btn">
+            <i class="fas fa-lock"></i> Proceed to Checkout
+          </a>
+          <a href="/products" class="btn btn-secondary btn-block continue-shopping">
+            <i class="fas fa-arrow-left"></i> Continue Shopping
+          </a>
+        </div>
+      </div>
+    </div>
+    
+  {{else}}
+    {{!-- ⭐ EMPTY CART --}}
+    <div class="empty-cart">
+      <i class="fas fa-shopping-cart"></i>
+      <h2>Your cart is empty</h2>
+      <p>Start shopping to see personalized combo deals!</p>
+      <a href="/products" class="btn-primary">
+        <i class="fas fa-shopping-bag"></i> Browse Products
+      </a>
+    </div>
+  {{/if}}
+</div>
+
+{{#section 'scripts'}}
+<script src="/js/cart-mba.js"></script>
+<script>
+  // ⭐ CART ITEM MANAGEMENT FUNCTIONS
+  
+  async function updateQuantity(productId, currentQty, change) {
+    const newQty = currentQty + change;
+    if (newQty < 1) return;
+    
+    try {
+      const response = await fetch('/api/cart/update', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId, quantity: newQty })
+      });
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        window.location.reload();
+      } else {
+        showNotification(data.message, 'error');
+      }
+    } catch (error) {
+      console.error('Update quantity error:', error);
+      showNotification('Failed to update quantity', 'error');
+    }
+  }
+  
+  async function removeFromCart(productId, variants = {}) {
+    if (!confirm('Remove this item from cart?')) return;
+    
+    try {
+      const response = await fetch('/api/cart/remove', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId, variants })
+      });
+      
+      const data = await response.json();
+      
+      if (data.ok) {
+        // Check if discount was lost
+        if (data.discountLost && data.lostDiscountInfo) {
+          // Show warning notification
+          showNotification(
+            `⚠️ MBA discount removed: ${data.lostDiscountInfo.name} (-RM${data.lostDiscountInfo.amount.toFixed(2)})`, 
+            'warning'
+          );
+          
+          // Store re-add suggestion in sessionStorage
+          if (data.readdSuggestion) {
+            sessionStorage.setItem('readdSuggestion', JSON.stringify(data.readdSuggestion));
+          }
+          
+          setTimeout(() => window.location.reload(), 1500);
+        } else {
+          showNotification('Item removed from cart', 'success');
+          setTimeout(() => window.location.reload(), 500);
+        }
+      } else {
+        showNotification(data.message || 'Failed to remove item', 'error');
+      }
+    } catch (error) {
+      console.error('Remove item error:', error);
+      showNotification('Failed to remove item', 'error');
+    }
+  }
+</script>
+{{/section}}

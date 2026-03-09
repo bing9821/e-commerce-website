@@ -1,0 +1,93 @@
+body {
+    margin: 0;
+    padding: 0;
+}
+
+.waterfall {
+    margin: 20px;
+    background-color: #f5f5f5;
+    column-count: 5;
+    column-gap: 20px;
+}
+
+/* --- MODIFIED: Image and Caption Styles --- */
+
+/* Make the .img container a positioning reference for the caption */
+.waterfall .img {
+    position: relative; /* Crucial for positioning the caption inside */
+    margin-bottom: 20px;
+    break-inside: avoid;
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+/* Keep the image zoom effect */
+.waterfall .img img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform 0.4s ease;
+}
+
+.waterfall .img:hover img {
+    transform: scale(1.05);
+}
+
+/* Style the caption container */
+.waterfall .caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    
+    /* The gradient overlay */
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0));
+    
+    color: white;
+    padding: 25px 15px 15px; /* Add padding for the text */
+    box-sizing: border-box;
+
+    /* Hide it by default by pushing it down */
+    transform: translateY(100%);
+    opacity: 0;
+    transition: transform 0.4s ease, opacity 0.4s ease;
+}
+
+/* On hover, slide the caption up and fade it in */
+.waterfall .img:hover .caption {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+/* Style the text inside the caption */
+.waterfall .caption h3 {
+    margin: 0;
+    font-size: 1.2em;
+}
+
+
+/* --- Responsive Adjustments (Unchanged) --- */
+@media screen and (max-width: 1200px) {
+    .waterfall {
+        column-count: 4;
+    }
+}
+
+@media screen and (max-width: 1024px) {
+    .waterfall {
+        column-count: 3;
+    }
+}
+
+@media screen and (max-width: 750px) {
+    .waterfall {
+        column-count: 2;
+    }
+}
+
+@media screen and (max-width: 567px) {
+    .waterfall {
+        column-count: 1;
+    }
+}

@@ -1,0 +1,518 @@
+{{#section 'head'}}
+  <link rel="stylesheet" href="/css/addOrEdit.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+{{/section}}
+
+<div class="product-add-edit-page">
+<div class="form-container">
+  <h2>{{#if product._id}}Edit Product{{else}}Add New Product{{/if}}</h2>
+
+  <form action="{{#if product._id}}/products/edit/{{product._id}}{{else}}/products{{/if}}"
+        method="POST" enctype="multipart/form-data" id="productForm">
+    
+    {{!-- PRODUCT NAME --}}
+    <div class="form-row">
+      <label>Product Name *</label>
+      <input type="text" name="productName" value="{{product.productName}}" required placeholder="Enter product name">
+    </div>
+
+    {{!-- CATEGORY --}}
+    <div class="form-row">
+      <label>Category *</label>
+      <select name="category" required>
+        <option value="">Select category</option>
+        <option value="new" {{#ifEquals product.category 'new'}}selected{{/ifEquals}}> New Arrivals</option>
+        <option value="bundle" {{#ifEquals product.category 'bundle'}}selected{{/ifEquals}}> Bundle</option>
+        <option value="fruits" {{#ifEquals product.category 'fruits'}}selected{{/ifEquals}}> Fruits</option>
+        <option value="snacks" {{#ifEquals product.category 'snacks'}}selected{{/ifEquals}}> Snacks</option>
+        <option value="drinks" {{#ifEquals product.category 'drinks'}}selected{{/ifEquals}}> Drinks</option>
+      </select>
+    </div>
+
+    {{!-- PRICE --}}
+    <div class="form-row">
+      <label>Price (RM) *</label>
+      <input id="price-input" type="number" step="0.01" name="price" value="{{product.price}}" required placeholder="0.00">
+      <small>Original price before discount</small>
+    </div>
+
+    {{!-- DISCOUNT --}}
+    <div class="form-row">
+      <label>Discount (%)</label>
+      <input id="discount-input" type="number" step="0.01" min="0" max="100" name="discount" value="{{product.discount}}" placeholder="0">
+      <small>Enter 0 for no discount</small>
+    </div>
+
+    {{!-- FINAL PRICE --}}
+    <div class="form-row">
+      <label>Final Price (Auto-calculated)</label>
+      <div id="final-price" class="final-price-display">
+        {{#if product.finalPrice}}RM {{product.finalPrice}}{{else}}RM 0.00{{/if}}
+      </div>
+    </div>
+
+    {{!-- DESCRIPTION --}}
+    <div class="form-row">
+      <label>Description</label>
+      <textarea name="description" placeholder="Enter product description...">{{product.description}}</textarea>
+    </div>
+
+    {{!-- RATING --}}
+    <div class="form-row">
+      <label>Rating</label>
+      <input type="hidden" name="rating" id="rating-input" value="{{product.rating}}">
+      <div id="rating-stars" class="rating-stars" data-value="{{product.rating}}">
+        <button type="button" class="star" data-value="1">☆</button>
+        <button type="button" class="star" data-value="2">☆</button>
+        <button type="button" class="star" data-value="3">☆</button>
+        <button type="button" class="star" data-value="4">☆</button>
+        <button type="button" class="star" data-value="5">☆</button>
+      </div>
+    </div>
+
+    {{!-- ⭐⭐⭐ PRODUCT VARIANTS SECTION ⭐⭐⭐ --}}
+    <div class="variants-section">
+      <h3>🎨 Product Variants (Optional)</h3>
+      <p class="hint-text">Add variants like color, size, etc. with different prices</p>
+
+      <div class="form-row">
+        <label>
+          <input type="checkbox" id="hasVariants" name="hasVariants" value="true" {{#if product.hasVariants}}checked{{/if}}>
+          This product has variants (e.g., different colors, sizes)
+        </label>
+      </div>
+
+      <div id="variants-container" style="{{#unless product.hasVariants}}display:none;{{/unless}}">
+        
+        {{!-- COLOR VARIANTS --}}
+        <div class="variant-group">
+          <h4>🎨 Color/Type Options</h4>
+          <div id="color-variants">
+            {{#if product.variants}}
+              {{#each product.variants}}
+                {{#ifEquals this.type 'color'}}
+                  <div class="variant-item">
+                    <input type="text" name="colorVariantName[]" value="{{this.name}}" placeholder="e.g., Red Pulp">
+                    <input type="number" step="0.01" name="colorVariantPrice[]" value="{{this.priceModifier}}" placeholder="Price +/-">
+                    <button type="button" class="remove-variant-btn">❌</button>
+                  </div>
+                {{/ifEquals}}
+              {{/each}}
+            {{/if}}
+          </div>
+          <button type="button" id="add-color-variant" class="btn-add-variant">+ Add Color Option</button>
+        </div>
+
+        {{!-- SIZE VARIANTS --}}
+        <div class="variant-group">
+          <h4>📏 Size Options</h4>
+          <div id="size-variants">
+            {{#if product.variants}}
+              {{#each product.variants}}
+                {{#ifEquals this.type 'size'}}
+                  <div class="variant-item">
+                    <input type="text" name="sizeVariantName[]" value="{{this.name}}" placeholder="e.g., Small, Medium, Large">
+                    <input type="number" step="0.01" name="sizeVariantPrice[]" value="{{this.priceModifier}}" placeholder="Price +/-">
+                    <button type="button" class="remove-variant-btn">❌</button>
+                  </div>
+                {{/ifEquals}}
+              {{/each}}
+            {{/if}}
+          </div>
+          <button type="button" id="add-size-variant" class="btn-add-variant">+ Add Size Option</button>
+        </div>
+
+      </div>
+    </div>
+
+    {{!-- EXISTING IMAGES --}}
+    {{#if product.images}}
+      {{#if product.images.[0]}}
+      <div class="existing-images">
+        <h4>🖼️ Existing Images</h4>
+        <p class="hint-text">💡 Drag images to reorder. First 2 images will be used for bundle display.</p>
+        
+        <div class="image-grid" id="imageGrid">
+          {{#each product.images}}
+            <div class="image-item" draggable="true" data-image-url="{{this}}">
+              <div class="drag-handle">
+                <i class="fa-solid fa-grip-vertical"></i>
+              </div>
+              <span class="image-order-badge"></span>
+              <img src="{{this}}" alt="Product image">
+              <button type="button" class="remove-image-btn" data-image-url="{{this}}">
+                <i class="fa-solid fa-times"></i>
+              </button>
+              <input type="hidden" name="existingImages" value="{{this}}">
+            </div>
+          {{/each}}
+        </div>
+      </div>
+      {{/if}}
+    {{/if}}
+
+    {{!-- UPLOAD NEW IMAGES --}}
+    <div class="form-row">
+      <label>📸 Upload New Images</label>
+      <input type="file" id="imageUpload" name="images" accept="image/*" multiple>
+      <small>{{#if product._id}}New images will be added after existing ones{{else}}Upload images, then drag to reorder{{/if}}</small>
+    </div>
+
+    {{!-- NEW IMAGE PREVIEW (for Add Product page) --}}
+    <div id="newImagePreviews" class="existing-images" style="display: none;">
+      <h4>📸 Image Preview</h4>
+      <p class="hint-text">💡 Drag images to reorder. First 2 images will be used for bundle display.</p>
+      <div class="image-grid" id="previewGrid"></div>
+    </div>
+
+    {{!-- BUNDLE CHECKBOX --}}
+    <div class="form-row">
+      <label>
+        <input type="checkbox" name="isBundle" value="true" {{#if product.isBundle}}checked{{/if}}>
+        This is a bundle product (first 2 images will show side-by-side)
+      </label>
+    </div>
+
+    {{!-- ACTIVE CHECKBOX --}}
+    <div class="form-row">
+      <label>
+        <input type="checkbox" name="isActive" value="true" {{#if product.isActive}}checked{{/if}}>
+        Active (show on catalog)
+      </label>
+    </div>
+
+    {{!-- SUBMIT BUTTON --}}
+    <button type="submit">
+      {{#if product._id}}💾 Update Product{{else}}✨ Create Product{{/if}}
+    </button>
+
+  </form>
+</div>
+</div>
+
+{{#section 'scripts'}}
+<script>
+// Final Price Calculation
+function calculateFinalPrice() {
+  const price = parseFloat(document.getElementById('price-input').value) || 0;
+  const discount = parseFloat(document.getElementById('discount-input').value) || 0;
+  const discountAmount = price * (discount / 100);
+  const finalPrice = price - discountAmount;
+  document.getElementById('final-price').textContent = 'RM ' + finalPrice.toFixed(2);
+}
+
+document.getElementById('price-input').addEventListener('input', calculateFinalPrice);
+document.getElementById('discount-input').addEventListener('input', calculateFinalPrice);
+document.addEventListener('DOMContentLoaded', calculateFinalPrice);
+
+// Rating Stars
+const ratingStars = document.getElementById('rating-stars');
+const ratingInput = document.getElementById('rating-input');
+
+if (ratingStars) {
+  const stars = ratingStars.querySelectorAll('.star');
+  const currentRating = parseInt(ratingStars.dataset.value) || 0;
+
+  function updateStars(rating) {
+    stars.forEach((star, index) => {
+      if (index < rating) {
+        star.textContent = '★';
+        star.classList.add('active');
+      } else {
+        star.textContent = '☆';
+        star.classList.remove('active');
+      }
+    });
+  }
+
+  updateStars(currentRating);
+
+  stars.forEach(star => {
+    star.addEventListener('click', () => {
+      const value = parseInt(star.dataset.value);
+      ratingInput.value = value;
+      updateStars(value);
+    });
+  });
+}
+
+// ========================================
+// VARIANTS TOGGLE
+// ========================================
+const hasVariantsCheckbox = document.getElementById('hasVariants');
+const variantsContainer = document.getElementById('variants-container');
+
+if (hasVariantsCheckbox) {
+  hasVariantsCheckbox.addEventListener('change', function() {
+    variantsContainer.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// ========================================
+// ADD COLOR VARIANT
+// ========================================
+const addColorBtn = document.getElementById('add-color-variant');
+if (addColorBtn) {
+  addColorBtn.addEventListener('click', function() {
+    const container = document.getElementById('color-variants');
+    const variantItem = document.createElement('div');
+    variantItem.className = 'variant-item';
+    variantItem.innerHTML = `
+      <input type="text" name="colorVariantName[]" placeholder="e.g., Red Pulp, White Pulp" required>
+      <input type="number" step="0.01" name="colorVariantPrice[]" placeholder="Price modifier (e.g., +2.00)" value="0">
+      <button type="button" class="remove-variant-btn">❌</button>
+    `;
+    container.appendChild(variantItem);
+  });
+}
+
+// ========================================
+// ADD SIZE VARIANT
+// ========================================
+const addSizeBtn = document.getElementById('add-size-variant');
+if (addSizeBtn) {
+  addSizeBtn.addEventListener('click', function() {
+    const container = document.getElementById('size-variants');
+    const variantItem = document.createElement('div');
+    variantItem.className = 'variant-item';
+    variantItem.innerHTML = `
+      <input type="text" name="sizeVariantName[]" placeholder="e.g., Small, Medium, Large" required>
+      <input type="number" step="0.01" name="sizeVariantPrice[]" placeholder="Price modifier (e.g., +5.00)" value="0">
+      <button type="button" class="remove-variant-btn">❌</button>
+    `;
+    container.appendChild(variantItem);
+  });
+}
+
+// ========================================
+// REMOVE VARIANT
+// ========================================
+document.addEventListener('click', function(e) {
+  if (e.target.classList.contains('remove-variant-btn')) {
+    e.target.closest('.variant-item').remove();
+  }
+});
+
+// ========================================
+// IMAGE PREVIEW FOR NEW UPLOADS
+// ========================================
+const imageUpload = document.getElementById('imageUpload');
+const previewContainer = document.getElementById('newImagePreviews');
+const previewGrid = document.getElementById('previewGrid');
+let uploadedFiles = []; // Store File objects in order
+
+if (imageUpload) {
+  imageUpload.addEventListener('change', function(e) {
+    const files = Array.from(e.target.files);
+    if (files.length === 0) return;
+    
+    // Add new files to our array
+    uploadedFiles = [...uploadedFiles, ...files];
+    
+    // Clear and regenerate all previews
+    updatePreviews();
+    
+    // Show preview container
+    previewContainer.style.display = 'block';
+  });
+}
+
+function updatePreviews() {
+  previewGrid.innerHTML = '';
+  
+  uploadedFiles.forEach((file, index) => {
+    const reader = new FileReader();
+    
+    reader.onload = function(e) {
+      const div = document.createElement('div');
+      div.className = 'image-item';
+      div.draggable = true;
+      div.dataset.fileIndex = index;
+      
+      div.innerHTML = `
+        <div class="drag-handle">
+          <i class="fa-solid fa-grip-vertical"></i>
+        </div>
+        <span class="image-order-badge">${index + 1}</span>
+        <img src="${e.target.result}" alt="Preview">
+        <button type="button" class="remove-image-btn" data-file-index="${index}">
+          <i class="fa-solid fa-times"></i>
+        </button>
+      `;
+      
+      previewGrid.appendChild(div);
+      
+      // Initialize drag-drop after last image is added
+      if (index === uploadedFiles.length - 1) {
+        setTimeout(() => initDragDrop(previewGrid), 100);
+      }
+    };
+    
+    reader.readAsDataURL(file);
+  });
+}
+
+// ========================================
+// DRAG & DROP FUNCTIONALITY (Reusable)
+// ========================================
+function initDragDrop(container) {
+  if (!container) return;
+  
+  let draggedElement = null;
+
+  function updateOrderBadges() {
+    const items = container.querySelectorAll('.image-item');
+    items.forEach((item, index) => {
+      const badge = item.querySelector('.image-order-badge');
+      if (badge) badge.textContent = index + 1;
+      
+      // Update file index for preview items
+      if (container.id === 'previewGrid') {
+        item.dataset.fileIndex = index;
+        const removeBtn = item.querySelector('.remove-image-btn');
+        if (removeBtn) removeBtn.dataset.fileIndex = index;
+      }
+    });
+    
+    // Reorder uploadedFiles array based on DOM order
+    if (container.id === 'previewGrid') {
+      const newOrder = [];
+      const items = container.querySelectorAll('.image-item');
+      items.forEach(item => {
+        const oldIndex = parseInt(item.dataset.fileIndex);
+        newOrder.push(uploadedFiles[oldIndex]);
+      });
+      uploadedFiles = newOrder;
+    }
+  }
+
+  updateOrderBadges();
+
+  container.addEventListener('dragstart', (e) => {
+    const item = e.target.closest('.image-item');
+    if (item) {
+      draggedElement = item;
+      item.classList.add('dragging');
+    }
+  });
+
+  container.addEventListener('dragend', (e) => {
+    const item = e.target.closest('.image-item');
+    if (item) {
+      item.classList.remove('dragging');
+      draggedElement = null;
+      updateOrderBadges();
+    }
+  });
+
+  container.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    if (!draggedElement) return;
+    
+    const afterElement = getDragAfterElement(container, e.clientX, e.clientY);
+    if (afterElement == null) {
+      container.appendChild(draggedElement);
+    } else {
+      container.insertBefore(draggedElement, afterElement);
+    }
+  });
+
+  function getDragAfterElement(cont, x, y) {
+    const draggableElements = [...cont.querySelectorAll('.image-item:not(.dragging)')];
+    
+    return draggableElements.reduce((closest, child) => {
+      const box = child.getBoundingClientRect();
+      const offsetX = x - box.left - box.width / 2;
+      const offsetY = y - box.top - box.height / 2;
+      const offset = Math.sqrt(offsetX * offsetX + offsetY * offsetY);
+      
+      if (offset < closest.offset) {
+        return { offset: offset, element: child };
+      } else {
+        return closest;
+      }
+    }, { offset: Number.POSITIVE_INFINITY }).element;
+  }
+
+  container.addEventListener('click', (e) => {
+    const btn = e.target.closest('.remove-image-btn');
+    if (btn && confirm('Remove this image?')) {
+      const imageItem = btn.closest('.image-item');
+      
+      // If it's a preview item, remove from uploadedFiles array
+      if (container.id === 'previewGrid') {
+        const fileIndex = parseInt(btn.dataset.fileIndex);
+        uploadedFiles.splice(fileIndex, 1);
+        
+        // If no files left, hide preview container
+        if (uploadedFiles.length === 0) {
+          previewContainer.style.display = 'none';
+        }
+      }
+      
+      imageItem.remove();
+      updateOrderBadges();
+      
+      if (container.querySelectorAll('.image-item').length === 0 && container.id !== 'previewGrid') {
+        container.innerHTML = '<p class="no-images-text">All images removed!</p>';
+      }
+    }
+  });
+}
+
+// Initialize drag-drop for existing images
+const imageGrid = document.getElementById('imageGrid');
+if (imageGrid) {
+  initDragDrop(imageGrid);
+}
+
+// ========================================
+// FORM SUBMISSION WITH REORDERED FILES
+// ========================================
+const productForm = document.getElementById('productForm');
+if (productForm) {
+  productForm.addEventListener('submit', function(e) {
+    // If we have reordered files, we need to handle them specially
+    if (uploadedFiles.length > 0) {
+      e.preventDefault();
+      
+      const formData = new FormData(productForm);
+      
+      // Remove the original images field
+      formData.delete('images');
+      
+      // Add files in the correct order
+      uploadedFiles.forEach(file => {
+        formData.append('images', file);
+      });
+      
+      // Submit via fetch
+      fetch(productForm.action, {
+        method: 'POST',
+        body: formData,
+        credentials: 'same-origin'
+      })
+      .then(response => {
+        if (response.redirected) {
+          window.location.href = response.url;
+        } else {
+          return response.text();
+        }
+      })
+      .then(html => {
+        if (html) {
+          document.open();
+          document.write(html);
+          document.close();
+        }
+      })
+      .catch(error => {
+        console.error('Form submission error:', error);
+        alert('Error saving product. Please try again.');
+      });
+    }
+    // If no custom files, let form submit normally
+  });
+}
+</script>
+{{/section}}

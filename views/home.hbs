@@ -1,0 +1,163 @@
+<!-- File: views/home.hbs (Corrected Version) -->
+
+<!-- The slider and hero content -->
+<header class="hero">
+    <my-slider>
+      {{> slider}}
+    </my-slider>
+    <div class="hero-content">
+        <h1>Fresh picks, delivered daily</h1>
+        <p>Browse our seasonal selection — local, organic, and delicious.</p>
+        <!-- Link to the /products ROUTE, not a file -->
+        <a href="/products" class="btn">Shop Now</a>
+    </div>
+</header>
+
+<!-- ============================================
+     WORLD PLACES - 3D CARD ANIMATION SECTION
+     ============================================ -->
+<div class="niukee-section" id="about">
+  <h1 class="niukee-title">Hover over the cards to learn more about us!</h1>
+  
+  <div class="wrapper">
+    
+    {{!-- Card 1: Weekly Tourist Visits --}}
+    <div class="container" id="card1">
+      <div class="image">
+        <img 
+          src="/images/Bus.jpg" 
+          alt="Weekly Tourist Visits"
+          width="100%" 
+          height="100%"
+        >
+      </div>
+      <div class="story" id="story1">
+        <div class="info">
+          <h3>Weekly Tourist Visits</h3>
+          <p>
+            Every week, groups of tourists arrive by bus to visit my aunt’s shop. They come to try and buy fresh fruits and delicious snacks, making the shop a lively spot full of visitors eager to taste local specialties.
+          </p>
+        </div>
+      </div>
+    </div>
+    {{!-- Card 2: Pomelo Farm --}}
+    <div class="container" id="card2">
+      <div class="image">
+        <img 
+          src="/images/Farm.jpg" 
+          alt="Pomelo Farm"
+          width="100%" 
+          height="100%"
+        >
+      </div>
+      <div class="story" id="story2">
+        <div class="info">
+          <h3>Pomelo Farm</h3>
+          <p>
+            Owner's large pomelo farm, where she proudly shows off her fresh, healthy fruits. The farm is well-maintained, and visitors can see the pomelos growing on the trees, just like in this photo.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    {{!-- Card 3: Weekly Tourist Visits --}}
+    <div class="container" id="card3">
+      <div class="image">
+        <img 
+          src="/images/Front.jpg" 
+          alt="Weekly Tourist Visits"
+          width="100%" 
+          height="100%"
+        >
+      </div>
+      <div class="story" id="story3">
+        <div class="info">
+          <h3>Kedai Limau Tambun</h3>
+          <p>
+            The shop’s name, “Kedai Limau Tambun, Buah-Buahan,” is displayed at the entrance, welcoming customers to explore a variety of fruits and snacks. This front view marks the start of a tasty and memorable experience for every visitor.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+    <!-- add view-more button aligned right above the waterfall -->
+    <div class="view-more-container">
+     <!-- UPDATED: Added the right arrow entity → -->
+     <a href="/products" class="btn view-more-btn">
+         View more &rarr;
+     </a>
+    </div>
+
+
+<!-- The rest of your unique homepage content -->
+<div class="waterfall" id="J_waterfall">
+    <div class="img">
+        <img src="/images/new arrivals.jpg" alt="New Arrivals">
+        <div class="caption">
+            <h3>New Arrivals</h3>
+        </div>
+    </div>
+    <div class="img">
+        <img src="/images/bundle.png" alt="Bundle">
+        <div class="caption">
+            <h3>Bundle</h3>
+        </div>
+    </div>
+    <div class="img">
+        <img src="/images/white coffee.jpg" alt="White Coffee">
+        <div class="caption">
+            <h3>White Coffee</h3>
+        </div>
+    </div>
+    <div class="img">
+        <img src="/images/Chicken Biscuits.jpg" alt="Chicken Biscuits">
+        <div class="caption">
+            <h3>Chicken Biscuits</h3>
+        </div>
+    </div>
+    <div class="img">
+        <img src="/images/pomelo.jpg" alt="Pomelo">
+        <div class="caption">
+            <h3>Pomelo</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Popup Modal for Login Success -->
+<div id="custom-modal" class="custom-modal">
+    <div class="modal-content">
+        <div class="modal-icon success"></div>
+        <h2 id="modal-title">Login Successful!</h2>
+        <p id="modal-message">Start browsing our products</p>
+        <button id="modal-ok-btn" class="modal-btn">OK</button>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        {{#if loginSuccess}}
+        const modal = document.getElementById('custom-modal');
+        const okBtn = document.getElementById('modal-ok-btn');
+        
+        // Show modal
+        modal.classList.add('show');
+        
+        // Close modal on OK button click
+        okBtn.onclick = function() {
+            modal.classList.remove('show');
+        };
+        
+        // Close modal on outside click
+        modal.onclick = function(event) {
+            if (event.target === modal) {
+                modal.classList.remove('show');
+            }
+        };
+        {{/if}}
+    });
+</script>
+
+<!-- DO NOT PUT THE FOOTER HERE. mainLayout.hbs already does it. -->

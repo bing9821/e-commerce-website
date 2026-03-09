@@ -1,0 +1,172 @@
+<!-- File: views/partials/profile-sidebar.hbs (Improved) -->
+
+<aside class="profile-sidebar">
+  
+  <!-- Profile Picture Section -->
+  <div class="profile-picture-section">
+    <div class="profile-picture-wrapper">
+      <img 
+        src="{{#if user.profilePictureUrl}}{{user.profilePictureUrl}}{{else}}/images/default-avatar.png{{/if}}" 
+        alt="Profile Picture" 
+        class="profile-picture"
+        id="profilePictureDisplay">
+      <div class="picture-overlay">
+        <i class="fas fa-camera"></i>
+        <span>Change Photo</span>
+      </div>
+      <input 
+        type="file" 
+        id="profilePictureInput" 
+        accept="image/*" 
+        style="display: none;">
+    </div>
+    
+    <div class="profile-info">
+      <h3 class="profile-name">{{#if user.username}}{{user.username}}{{else}}User{{/if}}</h3>
+      <p class="profile-email">{{user.email}}</p>
+      {{#if user.points}}
+        <div class="profile-points">
+          <i class="fas fa-star"></i>
+          <span>{{user.points}} Points</span>
+        </div>
+      {{/if}}
+    </div>
+  </div>
+
+  <!-- Navigation Menu -->
+  <nav class="sidebar-nav">
+    <ul class="sidebar-menu">
+      
+      <!-- Edit Profile -->
+      <li class="menu-item {{#ifEquals activePage 'edit-profile'}}active{{/ifEquals}}">
+        <a href="/profile/edit" class="menu-link">
+          <i class="fas fa-user-edit"></i>
+          <span>Edit Profile</span>
+        </a>
+      </li>
+
+      <!-- My Orders -->
+      <li class="menu-item {{#ifEquals activePage 'my-orders'}}active{{/ifEquals}}">
+        <a href="/my-orders" class="menu-link">
+          <i class="fas fa-shopping-bag"></i>
+          <span>My Orders</span>
+        </a>
+      </li>
+
+      <!-- Track Order -->
+      <li class="menu-item {{#ifEquals activePage 'track-order'}}active{{/ifEquals}}">
+        <a href="/track-order" class="menu-link">
+          <i class="fas fa-shipping-fast"></i>
+          <span>Track Order</span>
+        </a>
+      </li>
+
+      <!-- Redeem Points -->
+      <li class="menu-item {{#ifEquals activePage 'redeem-points'}}active{{/ifEquals}}">
+        <a href="/redeem-points" class="menu-link">
+          <i class="fas fa-gift"></i>
+          <span>Redeem Points</span>
+        </a>
+      </li>
+
+      <!-- Divider -->
+      <li class="menu-divider"></li>
+
+      <!-- Logout -->
+      <li class="menu-item logout-item">
+        <a href="/logout" class="menu-link logout-link">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </a>
+      </li>
+
+    </ul>
+  </nav>
+
+</aside>
+
+<!-- Profile Picture Upload Script -->
+<script>
+  // Profile picture upload functionality
+  const profilePictureWrapper = document.querySelector('.profile-picture-wrapper');
+  const profilePictureInput = document.getElementById('profilePictureInput');
+  const profilePictureDisplay = document.getElementById('profilePictureDisplay');
+
+  if (profilePictureWrapper && profilePictureInput && profilePictureDisplay) {
+    // Click on picture or overlay to trigger file input
+    profilePictureWrapper.addEventListener('click', () => {
+      profilePictureInput.click();
+    });
+
+    // Handle file selection
+    profilePictureInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        alert('Please select an image file');
+        return;
+      }
+
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        alert('Image size should be less than 5MB');
+        return;
+      }
+
+      // Preview image immediately
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        profilePictureDisplay.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+
+      // Upload to server
+      const formData = new FormData();
+      formData.append('profilePicture', file);
+
+      try {
+        const response = await fetch('/profile/upload-picture', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          // Show success message
+          showNotification('Profile picture updated successfully!', 'success');
+        } else {
+          // Revert to original image
+          profilePictureDisplay.src = '{{#if user.profilePictureUrl}}{{user.profilePictureUrl}}{{else}}/images/default-avatar.png{{/if}}';
+          showNotification(data.message || 'Upload failed', 'error');
+        }
+      } catch (error) {
+        console.error('Upload error:', error);
+        profilePictureDisplay.src = '{{#if user.profilePictureUrl}}{{user.profilePictureUrl}}{{else}}/images/default-avatar.png{{/if}}';
+        showNotification('Upload failed. Please try again.', 'error');
+      }
+    });
+  }
+
+  // Notification function
+  function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+      <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+      <span>${message}</span>
+    `;
+    document.body.appendChild(notification);
+
+    setTimeout(() => {
+      notification.classList.add('show');
+    }, 10);
+
+    setTimeout(() => {
+      notification.classList.remove('show');
+      setTimeout(() => notification.remove(), 300);
+    }, 3000);
+  }
+</script>

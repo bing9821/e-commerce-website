@@ -1,0 +1,280 @@
+<!-- File: views/login.hbs -->
+
+<!-- Page-specific CSS -->
+<link rel="stylesheet" href="/css/login.css">
+
+<!-- Custom Popup Modal -->
+<div id="custom-modal" class="custom-modal">
+    <div class="modal-content">
+        <div class="modal-icon" id="modal-icon"></div>
+        <h2 id="modal-title"></h2>
+        <p id="modal-message"></p>
+        <button id="modal-ok-btn" class="modal-btn">OK</button>
+    </div>
+</div>
+<!-- Font Awesome for eye icon -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<div class="login-page-container">
+    <div class="main">
+        <input type="checkbox" id="chk" aria-hidden="true">
+
+    <div class="signup">
+        <form method="POST" action="/signup" class="signup-page">
+            <label for="chk" aria-hidden="true" class="sign-label">Sign up</label>
+            <div class = "caption">
+                <h6> No account yet? Sign Up.</h6>
+            </div>
+            <div class ="input-wrapper">
+                <input type="text" name="username" placeholder="Username" required>
+                <input type="email" name="email" placeholder="Email" required>
+                <div class="password-wrapper">
+                    <input id="signup-password" type="password" name="password" placeholder="Password" required>
+                    <button type="button" class="toggle-password" data-target="signup-password" id="signup-eye" aria-label="Show password">
+                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+            <button type="submit">Sign up</button>
+        </form>
+    </div>
+
+    <div class="login">
+        <form method="POST" action="/login" class="login-page">
+            <label for = "chk" aria-hidden="true" class="login-label">Login</label>
+            
+            <div class="input-wrapper">
+                <input type = "email" name ="email" placeholder="Email" required="">
+                
+                <div class="password-wrapper">
+                    <input id="login-password" type = "password" name ="password" placeholder="Password" required>
+                    <button type="button" class="toggle-password" data-target="login-password" id="login-eye" aria-label="Show password">
+                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="forgot-password">
+                <a href="/forgot-password">Forgot Password?</a>
+            </div>
+            
+            <button type="submit">Login</button>
+        </form>
+    </div>
+    </div>
+</div>
+
+<!-- This is the password toggle script that SHOULD be on this page -->
+<script>
+    document.querySelectorAll('.toggle-password').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.dataset.target;
+            const input = document.getElementById(targetId);
+            if (!input) return;
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                if (icon) { icon.classList.remove('fa-eye'); icon.classList.add('fa-eye-slash'); }
+                btn.setAttribute('aria-label','Hide password');
+            } else {
+                input.type = 'password';
+                if (icon) { icon.classList.remove('fa-eye-slash'); icon.classList.add('fa-eye'); }
+                btn.setAttribute('aria-label','Show password');
+            }
+        });
+    });
+</script>
+
+<!-- ==================================================== -->
+<!-- CUSTOM POPUP MODAL HANDLER -->
+<!-- ==================================================== -->
+<script>
+    // Custom modal functions
+    function showModal(type, title, message) {
+        const modal = document.getElementById('custom-modal');
+        const icon = document.getElementById('modal-icon');
+        const titleEl = document.getElementById('modal-title');
+        const messageEl = document.getElementById('modal-message');
+        const okBtn = document.getElementById('modal-ok-btn');
+        
+        // Set content
+        titleEl.textContent = title;
+        messageEl.textContent = message;
+        
+        // Set icon type
+        icon.className = 'modal-icon ' + type;
+        
+        // Show modal
+        modal.classList.add('show');
+        
+        // Close modal on OK button click
+        okBtn.onclick = function() {
+            modal.classList.remove('show');
+        };
+        
+        // Close modal on outside click
+        modal.onclick = function(event) {
+            if (event.target === modal) {
+                modal.classList.remove('show');
+            }
+        };
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        // Check URL parameters for messages
+        const urlParams = new URLSearchParams(window.location.search);
+        const errorMessage = urlParams.get('error');
+        const successMessage = urlParams.get('success');
+        
+        if (errorMessage) {
+            showModal('error', 'Error', errorMessage);
+            
+            // Clean up the URL
+            const cleanUrl = window.location.pathname;
+            window.history.replaceState({}, document.title, cleanUrl);
+        }
+        
+        if (successMessage) {
+            showModal('success', 'Success!', successMessage);
+            
+            // Clean up the URL
+            const cleanUrl = window.location.pathname;
+            window.history.replaceState({}, document.title, cleanUrl);
+        }
+    });
+</script>
+<!-- ==================================================== -->
+
+<!-- ==================================================== -->
+<!-- THIS IS THE LOGOUT SCRIPT YOU ASKED TO ADD -->
+<!-- ==================================================== -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const logoutLink = document.getElementById('logout-link');
+        
+        if (logoutLink) {
+            const usernameElement = document.querySelector('.sidebar-inner .profile-name');
+            const username = usernameElement ? usernameElement.textContent : 'this account';
+
+            logoutLink.addEventListener('click', function(event) {
+                event.preventDefault(); 
+                const confirmationMessage = `Are you sure you want to log out the account of "${username}"?`;
+                if (confirm(confirmationMessage)) {
+                    window.location.href = this.href;
+                }
+            });
+        }
+    });
+</script>
+<!-- ==================================================== -->
+
+<!-- ==================================================== -->
+<!-- EMAIL & PASSWORD VALIDATION -->
+<!-- ==================================================== -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const signupForm = document.querySelector('.signup-page');
+        const loginForm = document.querySelector('.login-page');
+        const signupPassword = document.getElementById('signup-password');
+        
+        // Email validation function
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+        
+        // Signup form validation
+        if (signupForm && signupPassword) {
+            signupForm.addEventListener('submit', function(e) {
+                const email = signupForm.querySelector('input[type="email"]').value;
+                const password = signupPassword.value;
+                
+                // Check email validity
+                if (!isValidEmail(email)) {
+                    e.preventDefault();
+                    showModal('error', 'Invalid Email', 'Please enter a valid email address.\n\nExample: yourname@example.com');
+                    return false;
+                }
+                
+                // Check password requirements
+                const hasLength = password.length >= 6;
+                const hasLetter = /[a-zA-Z]/.test(password);
+                const hasNumber = /[0-9]/.test(password);
+                
+                // If any requirement is not met, prevent signup
+                if (!hasLength || !hasLetter || !hasNumber) {
+                    e.preventDefault();
+                    
+                    // Build the requirements list
+                    let requirements = 'Your password does not meet the requirements.\n\n';
+                    requirements += 'Please ensure your password contains:\n\n';
+                    
+                    if (!hasLength) {
+                        requirements += '✗ At least 6 characters\n';
+                    } else {
+                        requirements += '✓ At least 6 characters\n';
+                    }
+                    
+                    if (!hasLetter) {
+                        requirements += '✗ At least one letter (A-Z, a-z)\n';
+                    } else {
+                        requirements += '✓ At least one letter (A-Z, a-z)\n';
+                    }
+                    
+                    if (!hasNumber) {
+                        requirements += '✗ At least one number (0-9)\n';
+                    } else {
+                        requirements += '✓ At least one number (0-9)\n';
+                    }
+                    
+                    requirements += '\n💡 Example: MyPass123';
+                    
+                    // Show popup with requirements
+                    showModal('error', 'Weak Password', requirements);
+                    
+                    return false;
+                }
+            });
+        }
+        
+        // Login form validation
+        if (loginForm) {
+            loginForm.addEventListener('submit', function(e) {
+                const email = loginForm.querySelector('input[type="email"]').value;
+                
+                // Check email validity
+                if (!isValidEmail(email)) {
+                    e.preventDefault();
+                    showModal('error', 'Invalid Email', 'Please enter a valid email address.\n\nExample: yourname@example.com');
+                    return false;
+                }
+            });
+        }
+    });
+</script>
+<!-- ==================================================== -->
+
+<!-- ==================================================== -->
+<!-- RESTORE PENDING CART ITEM AFTER LOGIN -->
+<!-- ==================================================== -->
+<script>
+    // Check if there's a pending cart item after successful login
+    {{#if loginSuccess}}
+        const pendingCartItem = sessionStorage.getItem('pendingCartItem');
+        
+        if (pendingCartItem) {
+            try {
+                const cartData = JSON.parse(pendingCartItem);
+                
+                // Clear the pending item
+                sessionStorage.removeItem('pendingCartItem');
+                
+                // Redirect back to the product page with a flag to auto-add
+                const returnUrl = cartData.returnUrl || '/products';
+                window.location.href = returnUrl + '?autoAdd=true';
+            } catch (err) {
+                console.error('Failed to restore pending cart item:', err);
+            }
+        }
+    {{/if}}
+</script>
+<!-- ==================================================== -->

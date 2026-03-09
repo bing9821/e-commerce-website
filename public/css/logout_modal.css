@@ -1,0 +1,95 @@
+/* Logout Modal Styles */
+
+/* The Modal Overlay (matches #logout-modal) */
+#logout-modal.modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.5);
+  z-index: 9999;
+  pointer-events: auto;
+}
+
+/* Hide modal when hidden attribute is present */
+#logout-modal[hidden] {
+  display: none !important;
+  pointer-events: none;
+}
+
+/* Modal dialog wrapper */
+.modal-dialog {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Modal content box */
+.modal-dialog .modal-content {
+  background: #fff;
+  width: 92%;
+  max-width: 420px;
+  padding: 32px;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  text-align: center;
+  pointer-events: auto;
+  box-sizing: border-box;
+}
+
+.modal-dialog .modal-content h3 {
+  font-size: 1.5em;
+  color: #333;
+  margin-bottom: 16px;
+}
+
+.modal-dialog .modal-content p {
+  font-size: 1.1em;
+  color: #666;
+  margin-bottom: 24px;
+}
+
+/* Modal action buttons */
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.modal-actions .btn {
+  padding: 12px 24px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 1em;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  pointer-events: auto;
+}
+
+.modal-actions .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.modal-actions .btn.primary {
+  background-color: #d9534f;
+  color: white;
+}
+
+.modal-actions .btn.primary:hover {
+  background-color: #c9302c;
+}
+
+.modal-actions .btn.secondary {
+  background-color: #6c757d;
+  color: white;
+}
+
+.modal-actions .btn.secondary:hover {
+  background-color: #5a6268;
+}
